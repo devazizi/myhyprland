@@ -31,9 +31,13 @@ alihypr/
 │   ├── wlogout/            # logout grid (layout, style, recolored icons)
 │   ├── kitty/              # terminal + light/dark auto themes
 │   ├── tmux/               # tmux.conf + status/popup scripts (see "tmux")
+│   ├── nvim/               # init.vim: Neovim reuses ~/.vimrc (see "Vim")
 │   ├── nwg-displays/       # display layout GUI settings
 │   ├── gtk-3.0/ gtk-4.0/   # settings.ini only (adw-gtk3, breeze icons, Bibata cursor)
 │   └── fontconfig/         # Noto + Vazirmatn fallback for Persian
+├── home/                   # mirrors ~ (dotfiles outside ~/.config)
+│   ├── .vimrc              # Vim + Neovim config (see "Vim")
+│   └── .vim/colors/        # kitty-gruvbox (active) + fallback colorschemes
 └── wallpapers/
     ├── forest-light.png              # current: layered misty pine forest, landscape
     ├── portrait/forest-light-portrait.png
@@ -260,6 +264,24 @@ do not keep a `~/.tmux.conf`). Needs tmux 3.6+ (tested on 3.8) and a Nerd Font.
 `scripts/kube-status.sh` and `scripts/battery-status.sh` are ready-made status pills that
 are not wired into `status-right` by default; contexts matching `@kube_danger_regex`
 (`prod`) render red.
+
+## Vim
+
+`home/.vimrc` is shared by Vim and Neovim (`config/nvim/init.vim` just sources it).
+Plugins are managed by [vim-plug](https://github.com/junegunn/vim-plug), which the vimrc
+downloads on first start and then runs `:PlugInstall`; nothing under `~/.vim/plugged`,
+`~/.vim/autoload`, `~/.vim/undo` or `~/.vim/swaps` is tracked.
+
+- Theme: `kitty-gruvbox` (matches the kitty themes), following the desktop light/dark
+  preference over D-Bus on focus; `:ToggleTheme` flips it manually.
+- Leader is `Space`: `<leader>w` save, `q` quit, `h` clear search, `f` files (fzf), `b` buffers.
+- `C-h/j/k/l` move across Vim splits and tmux panes (vim-tmux-navigator).
+
+Verify after install (prints `kitty-gruvbox`):
+
+```bash
+vim -Nu ~/.vimrc -es -c 'redir! > /dev/stdout | echo g:colors_name | redir END' -c 'qa!'
+```
 
 ## Theme
 

@@ -4,6 +4,7 @@
 Dry run by default: prints what would change. Pass --apply to act.
 
   config/<app>/...       -> ~/.config/<app>/...   symlink (or copy with --copy)
+  home/...               -> ~/...                 symlink (dotfiles outside ~/.config, e.g. .vimrc)
   config/hypr/machine/*  -> ~/.config/hypr/*      copied only if missing
                                                   (nwg-displays rewrites them)
   wallpapers/...         -> ~/Pictures/wallpapers  copied only if missing
@@ -26,6 +27,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent
 HOME = Path.home()
 CONFIG_SRC = REPO / "config"
+HOME_SRC = REPO / "home"
 MACHINE_SRC = CONFIG_SRC / "hypr" / "machine"
 WALLPAPER_SRC = REPO / "wallpapers"
 CONFIG_DST = HOME / ".config"
@@ -42,6 +44,9 @@ def plan() -> list[tuple[Path, Path, str]]:
             items.append((src, CONFIG_DST / "hypr" / src.name, "seed"))
         else:
             items.append((src, CONFIG_DST / src.relative_to(CONFIG_SRC), "link"))
+    for src in sorted(HOME_SRC.rglob("*")):
+        if src.is_file():
+            items.append((src, HOME / src.relative_to(HOME_SRC), "link"))
     for src in sorted(WALLPAPER_SRC.rglob("*")):
         if src.is_file() and src.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"}:
             items.append((src, WALLPAPER_DST / src.relative_to(WALLPAPER_SRC), "seed"))
