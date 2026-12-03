@@ -33,6 +33,7 @@ alihypr/
 │   ├── kitty/              # terminal + light/dark auto themes
 │   ├── tmux/               # tmux.conf + status/popup scripts (see "tmux")
 │   ├── nvim/               # init.vim: Neovim reuses ~/.vimrc (see "Vim")
+│   ├── cliphist/           # clipboard history size (max-items 5000)
 │   ├── nwg-displays/       # display layout GUI settings
 │   ├── gtk-3.0/ gtk-4.0/   # settings.ini only (adw-gtk3, breeze icons, Bibata cursor)
 │   └── fontconfig/         # Noto + Vazirmatn fallback for Persian
@@ -62,7 +63,7 @@ alihypr/
 | Idle: dim, lock, screen off, suspend | hypridle | `hypr/hypridle.conf` |
 | Night light | hyprsunset | `hypr/hyprsunset.conf`, `hypr/nightlight.sh` |
 | Wallpaper | awww (swww fork) | `hypr/wallpaper.sh` |
-| Clipboard history | cliphist + wl-clip-persist | `hypr/clipboard.sh` |
+| Clipboard history | cliphist + wl-clip-persist | `hypr/clipboard.sh`, `cliphist/config` (keeps 5000 entries) |
 | Screenshots | grim + slurp | `hypr/screenshot.sh` |
 | Polkit agent | hyprpolkitagent (systemd user unit) | started from autostart |
 | Network / Bluetooth tray | nm-applet, blueman-applet | waybar modules + `hypr/wifi-menu.sh` |
