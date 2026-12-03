@@ -5,7 +5,7 @@
 :root {
   --cc-bg: rgba(253, 246, 227, 0.78);
   --noti-border-color: rgba(53, 167, 124, 0.25);
-  --noti-bg: 242, 229, 188;
+  --noti-bg: 244, 240, 217;  /* bg1 #f4f0d9, bare triple: swaync wraps it in rgba() */
   --noti-bg-alpha: 0.82;
   --noti-bg-darker: rgb(239, 235, 212);
   --noti-bg-hover: rgb(239, 235, 212);
