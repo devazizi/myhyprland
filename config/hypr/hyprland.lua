@@ -66,11 +66,11 @@ hl.on("hyprland.start", function ()
   -- Wallpaper daemon; the script sets an initial wallpaper once it is up.
   hl.exec_cmd("awww-daemon")
   hl.exec_cmd("command -v swayosd-server >/dev/null && swayosd-server")  -- volume/brightness popups
-  hl.exec_cmd("hyprsunset")  -- night light schedule: ~/.config/hypr/hyprsunset.conf
+  -- Night light follows ~/.config/hypr/hyprsunset.conf; Super+N overrides it.
+  -- Only one instance: a second hyprsunset exits and races the first.
+  hl.exec_cmd("hyprsunset")
+  hl.exec_cmd("hypridle")  -- dim/lock/screen-off/suspend: ~/.config/hypr/hypridle.conf
   hl.exec_cmd("sleep 1 && " .. wallpaperScript)
-
-  -- Night light (warm yellow tint, 4000K)
-  hl.exec_cmd("hyprsunset -t 4800")
 end)
 
 

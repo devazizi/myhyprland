@@ -32,7 +32,6 @@ alihypr/
 │   ├── kitty/              # terminal + light/dark auto themes
 │   ├── tmux/               # tmux.conf + status/popup scripts (see "tmux")
 │   ├── nwg-displays/       # display layout GUI settings
-│   ├── xsettingsd/         # XWayland GTK settings
 │   ├── gtk-3.0/ gtk-4.0/   # settings.ini only (adw-gtk3, breeze icons, Bibata cursor)
 │   └── fontconfig/         # Noto + Vazirmatn fallback for Persian
 └── wallpapers/
@@ -53,6 +52,7 @@ alihypr/
 | Notifications | swaync | `swaync/style.css` (colors over the stock style) |
 | Volume/brightness OSD | swayosd | `swayosd/style.css` |
 | Lock screen | hyprlock | `hypr/hyprlock.conf` |
+| Idle: dim, lock, screen off, suspend | hypridle | `hypr/hypridle.conf` |
 | Night light | hyprsunset | `hypr/hyprsunset.conf`, `hypr/nightlight.sh` |
 | Wallpaper | awww (swww fork) | `hypr/wallpaper.sh` |
 | Clipboard history | cliphist + wl-clip-persist | `hypr/clipboard.sh` |
@@ -67,7 +67,7 @@ alihypr/
 ### Autostart (`hl.on("hyprland.start")`)
 
 hyprpolkitagent, waybar, swaync, nm-applet, blueman-applet, two cliphist watchers
-(text and images), wl-clip-persist, awww-daemon, swayosd-server, hyprsunset, then
+(text and images), wl-clip-persist, awww-daemon, swayosd-server, hyprsunset, hypridle, then
 `wallpaper.sh` after one second.
 
 ## Install
@@ -305,16 +305,20 @@ Adjust these on a new machine:
 | `hypr/hyprlock.conf` | `background { monitor = eDP-1 / HDMI-A-2 }` | Your output names (`hyprctl monitors`). |
 | `waybar/config.jsonc` | `network.interface = wlp58s0` | Your Wi-Fi interface (`ip link`). |
 | `waybar/config.jsonc` | `backlight.device = intel_backlight` | `ls /sys/class/backlight`. |
+| `hypr/hypridle.conf` | `tpacpi::kbd_backlight` (ThinkPad) | `ls /sys/class/leds \| grep kbd`; drop that listener if none. |
 | `hypr/hyprland.lua` | `hl.device({ name = "epic-mouse-v1" })` | Example from upstream; harmless if absent. |
 | `hypr/hyprland.lua` | `kb_layout = "us,ir"` | Your layouts. |
 | `hypr/hyprsunset.conf` | on 19:30, off 07:00, 4800 K | Schedule and temperature. |
 
 ## Known quirks
 
-- Autostart runs `hyprsunset` twice: once plain (schedule) and once with `-t 4800`. The
-  second instance forces warm light at login regardless of time of day.
-- `hypridle` is installed but not configured, so there is no auto-lock or screen-off on
-  idle. Add `hypr/hypridle.conf` and an autostart entry if you want it.
+- Idle timeline (hypridle): 4:00 dim screen and keyboard light, 5:00 lock, 5:30 screen
+  off, 15:00 suspend on battery only. Lid close and manual suspend lock first. Video
+  players and fullscreen browser video pause the timers (idle inhibitors).
+- KDE Plasma owns the cursor for GTK and X11 apps: it rewrites `gtk-*/settings.ini` and
+  `xsettingsd.conf` from `kcminputrc`. Keep `kcminputrc` `[Mouse] cursorTheme` set to
+  `Bibata-Modern-Classic`, or Plasma puts `breeze_cursors` back. `xsettingsd.conf` is not
+  tracked because only the Plasma session uses it.
 - `ALT + TAB` is bound twice on purpose: cycle to the next window, then raise it.
 - Old `hyprctl dispatch <name>` syntax is parsed as Lua in 0.57; dispatches from scripts
   use the `hyprctl dispatch 'hl.dsp.…'` form.

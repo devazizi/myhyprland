@@ -4,6 +4,7 @@
 # Compositor and Hypr ecosystem
 hyprland
 hyprlock
+hypridle
 hyprsunset
 hyprpolkitagent
 hyprland-guiutils
@@ -52,7 +53,6 @@ bluez-utils
 blueman
 
 # Look and feel
-xsettingsd
 adw-gtk-theme
 breeze-icons
 bibata-cursor-theme
