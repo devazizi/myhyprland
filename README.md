@@ -36,9 +36,11 @@ alihypr/
 │   ├── gtk-3.0/ gtk-4.0/   # settings.ini only (adw-gtk3, breeze icons, Bibata cursor)
 │   └── fontconfig/         # Noto + Vazirmatn fallback for Persian
 └── wallpapers/
-    ├── devops-light.png              # landscape
-    ├── portrait/devops-light-portrait.png
-    └── gen_devops_wallpaper.py       # regenerates both (Pillow)
+    ├── forest-light.png              # current: layered misty pine forest, landscape
+    ├── portrait/forest-light-portrait.png
+    ├── gen_forest_wallpaper.py       # regenerates both forest images (Pillow)
+    ├── old/devops-light*.png         # previous DevOps wallpapers (not rotated)
+    └── gen_devops_wallpaper.py       # regenerates the DevOps images
 ```
 
 ## Components
@@ -278,10 +280,19 @@ with purple `#8f3f71` / blue `#076678` for the active workspace pill.
   counter on failure) and a clickable EN/FA layout switch; host in the bottom-left corner,
   battery bottom-right. Replace the avatar glyph with a photo via an `image` widget
   (`path = ~/.face`, `rounding = -1`).
-- Regenerate the wallpapers (deterministic, 3840x2160 + 2160x3840):
+- Wallpaper: a flat, layered forest (warm sky, soft sun, misty mountains, five pine
+  layers darkening towards the viewer). `wallpaper.sh` picks only from the top level of
+  `~/Pictures/wallpapers` (and `portrait/`), so images in `old/` are kept but not shown;
+  move one back up to put it in the rotation. The lock screen uses the same image.
+- Regenerate the wallpapers (deterministic, 3840x2160 + 2160x3840; the forest takes
+  about two minutes):
 
   ```bash
-  python3 ~/Workspace/alihypr/wallpapers/gen_devops_wallpaper.py ~/Pictures/wallpapers
+  python3 ~/Workspace/alihypr/wallpapers/gen_forest_wallpaper.py ~/Pictures/wallpapers
+  ```
+
+  ```bash
+  python3 ~/Workspace/alihypr/wallpapers/gen_devops_wallpaper.py ~/Pictures/wallpapers/old
   ```
 
 ## Machine-specific settings
