@@ -210,6 +210,7 @@ All in `config/hypr/` unless noted, all `set -euo pipefail` bash.
 | `overview.sh` | no args | All mapped windows with app icons; picking one focuses it across workspaces/monitors. |
 | `nightlight.sh` | `toggle\|status` | Toggles 4800 K via `hyprctl hyprsunset`; `status` prints JSON for waybar and refreshes it with `SIGRTMIN+9`. |
 | `wifi-menu.sh` | no args | rofi + nmcli network picker. Never handles passwords; nm-applet's secret agent asks for them. |
+| `lock-status.sh` | no args | Battery text for the hyprlock corner; sums all `BAT*`, prints nothing without a battery. |
 | `waybar/power-menu.sh` | no args | rofi power menu used by the bar button and `SUPER + ESC`. |
 
 ## tmux
@@ -272,6 +273,11 @@ with purple `#8f3f71` / blue `#076678` for the active workspace pill.
 - Kitty picks `light-theme.auto.conf` / `dark-theme.auto.conf` from the system color scheme.
 - `waybar/style-mocha-dark.css` is a ready Catppuccin Mocha alternative; point waybar at it
   with `waybar -s ~/.config/waybar/style-mocha-dark.css`.
+- Lock screen: blurred wallpaper, date and large clock (Noto Sans), a frosted login card
+  with an avatar circle, user name, password field (orange outline on Caps Lock, attempt
+  counter on failure) and a clickable EN/FA layout switch; host in the bottom-left corner,
+  battery bottom-right. Replace the avatar glyph with a photo via an `image` widget
+  (`path = ~/.face`, `rounding = -1`).
 - Regenerate the wallpapers (deterministic, 3840x2160 + 2160x3840):
 
   ```bash
