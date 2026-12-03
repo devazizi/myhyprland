@@ -58,9 +58,9 @@
       "weeks-pos": "",
       "on-scroll": 1,
       "format": {
-        "months": "<span color='#8f3f71'><b>{}</b></span>",
-        "weekdays": "<span color='#b57614'><b>{}</b></span>",
-        "today": "<span color='#9d0006'><b><u>{}</u></b></span>"
+        "months": "<span color='#35a77c'><b>{}</b></span>",
+        "weekdays": "<span color='#dfa000'><b>{}</b></span>",
+        "today": "<span color='#f85552'><b><u>{}</u></b></span>"
       }
     }
   },

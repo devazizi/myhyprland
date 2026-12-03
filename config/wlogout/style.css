@@ -1,14 +1,14 @@
-/* wlogout: Gruvbox Light glass grid. Esc closes; l/e/u/r/s are shortcuts.
+/* wlogout: Everforest Light glass grid. Esc closes; l/e/u/r/s are shortcuts.
    Icons are recolored copies in ./icons (paths are relative to this file) (dark + light). */
 * { background-image: none; box-shadow: none; font-family: "JetBrainsMono Nerd Font"; }
 
-window { background-color: rgba(251, 241, 199, 0.55); }
+window { background-color: rgba(253, 246, 227, 0.55); }
 
 button {
-  color: #3c3836;
+  color: #4f5b62;
   font-size: 17px;
-  background-color: rgba(235, 219, 178, 0.82);
-  border: 2px solid rgba(189, 174, 147, 0.6);
+  background-color: rgba(239, 235, 212, 0.82);
+  border: 2px solid rgba(189, 195, 175, 0.6);
   border-radius: 24px;
   margin: 14px;
   background-repeat: no-repeat;
@@ -17,14 +17,14 @@ button {
   transition: all 0.15s ease;
 }
 /* keyboard focus: outline only, so it never looks like a second hover */
-button:focus { border-color: #af3a03; }
+button:focus { border-color: #35a77c; }
 button:hover {
-  color: #fbf1c7;
-  background-color: rgba(175, 58, 3, 0.92);
-  border-color: #af3a03;
+  color: #fdf6e3;
+  background-color: rgba(53, 167, 124, 0.92);
+  border-color: #35a77c;
   background-size: 72px;
 }
-#shutdown:hover { background-color: rgba(157, 0, 6, 0.92); border-color: #9d0006; }
+#shutdown:hover { background-color: rgba(248, 85, 82, 0.92); border-color: #f85552; }
 
 #lock     { background-image: image(url("icons/lock-dark.png")); }
 #logout   { background-image: image(url("icons/logout-dark.png")); }

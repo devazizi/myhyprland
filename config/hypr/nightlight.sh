@@ -8,8 +8,11 @@ set -euo pipefail
 TEMP=4800
 
 current() {
-  # "identity" or a temperature; empty if hyprsunset is not running.
-  hyprctl hyprsunset temperature 2>/dev/null | tr -dc '0-9' || true
+  # Temperature in K; empty if hyprsunset is unreachable. hyprctl prints
+  # connection errors on stdout, so only accept a bare number.
+  local t
+  t=$(hyprctl hyprsunset temperature 2>/dev/null | tr -d '[:space:]') || true
+  [[ $t =~ ^[0-9]+$ ]] && echo "$t" || true
 }
 
 is_on() {

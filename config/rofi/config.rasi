@@ -1,4 +1,4 @@
-/* Rofi: Gruvbox Light, matches waybar */
+/* Rofi: Everforest Light, matches waybar */
 configuration {
   modi: "drun,run,window";
   show-icons: true;
@@ -11,17 +11,17 @@ configuration {
 }
 
 * {
-  /* Gruvbox Light */
-  base:     #fbf1c7;
-  glass:    #fbf1c7cc;
-  mantle:   #ebdbb2;
-  surface0: #d5c4a1;
-  surface1: #bdae93;
-  text:     #3c3836;
-  subtext:  #7c6f64;
-  mauve:    #af3a03;
-  blue:     #076678;
-  red:      #9d0006;
+  /* Everforest Light */
+  base:     #fdf6e3;
+  glass:    #fdf6e3cc;
+  mantle:   #efebd4;
+  surface0: #e6e2cc;
+  surface1: #bdc3af;
+  text:     #4f5b62;
+  subtext:  #829181;
+  mauve:    #35a77c;
+  blue:     #3a94c5;
+  red:      #f85552;
 
   background-color: transparent;
   text-color: @text;
@@ -34,7 +34,7 @@ window {
   width: 560px;
   background-color: @glass;
   border: 2px;
-  border-color: #af3a0355;
+  border-color: #35a77c55;
   border-radius: 14px;
   padding: 14px;
 }
@@ -42,7 +42,7 @@ window {
 mainbox { spacing: 10px; children: [ inputbar, listview ]; }
 
 inputbar {
-  background-color: #ebdbb2cc;
+  background-color: #efebd4cc;
   border-radius: 10px;
   padding: 10px 14px;
   spacing: 10px;

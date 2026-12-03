@@ -25,7 +25,7 @@ case "$mode" in
     ;;
   area)
     # slurp exits non-zero when the selection is cancelled with Esc.
-    geom=$(slurp -d -b '#3c383633' -c '#af3a03ff' -s '#00000000' -w 2) || exit 0
+    geom=$(slurp -d -b '#4f5b6233' -c '#35a77cff' -s '#00000000' -w 2) || exit 0
     grim -g "$geom" "$file"
     ;;
   all)

@@ -118,9 +118,9 @@ hl.config({
         border_size = 2,
 
         col = {
-            -- Gruvbox orange -> yellow gradient on the focused window
-            active_border   = { colors = {"rgba(af3a03ee)", "rgba(d79921ee)"}, angle = 45 },
-            inactive_border = "rgba(bdae9366)",
+            -- Everforest aqua -> green gradient on the focused window
+            active_border   = { colors = {"rgba(35a77cee)", "rgba(8da101ee)"}, angle = 45 },
+            inactive_border = "rgba(bdc3af66)",
         },
 
         -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
@@ -146,8 +146,8 @@ hl.config({
             range          = 18,
             render_power   = 3,
             offset         = "0 4",
-            color          = 0x2a3c3836,
-            color_inactive = 0x123c3836,
+            color          = 0x2a4f5b62,
+            color_inactive = 0x124f5b62,
         },
 
         -- Frosted glass for translucent bars, menus and popups

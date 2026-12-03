@@ -1,22 +1,22 @@
-/* Gruvbox Light, floating pill-style waybar.
+/* Everforest Light, floating pill-style waybar.
    The dark Catppuccin Mocha version is kept in style-mocha-dark.css.
-   Names are roles, values are Gruvbox Light colors. */
-@define-color base     #fbf1c7;  /* bg0 */
-@define-color mantle   #f2e5bc;  /* bg0_s */
-@define-color surface0 #ebdbb2;  /* bg1 */
-@define-color surface1 #d5c4a1;  /* bg2 */
-@define-color overlay0 #928374;  /* gray */
-@define-color text     #3c3836;  /* fg1 */
-@define-color subtext  #504945;  /* fg2 */
-@define-color mauve    #8f3f71;  /* purple */
-@define-color blue     #076678;  /* blue */
-@define-color sapphire #458588;  /* bright blue */
-@define-color teal     #427b58;  /* aqua */
-@define-color green    #79740e;  /* green */
-@define-color yellow   #b57614;  /* yellow */
-@define-color peach    #af3a03;  /* orange */
-@define-color red      #9d0006;  /* red */
-@define-color pink     #b16286;  /* bright purple */
+   Names are roles, values are Everforest Light colors. */
+@define-color base     #fdf6e3;  /* bg0 */
+@define-color mantle   #f4f0d9;  /* bg1 */
+@define-color surface0 #efebd4;  /* bg2 */
+@define-color surface1 #e6e2cc;  /* bg3 */
+@define-color overlay0 #939f91;  /* grey1 */
+@define-color text     #4f5b62;  /* fg, one step darker */
+@define-color subtext  #5c6a72;  /* fg */
+@define-color mauve    #35a77c;  /* aqua: main accent (bar border, network, workspace pill) */
+@define-color blue     #3a94c5;  /* blue */
+@define-color sapphire #3a94c5;  /* blue */
+@define-color teal     #35a77c;  /* aqua */
+@define-color green    #8da101;  /* green */
+@define-color yellow   #dfa000;  /* yellow */
+@define-color peach    #f57d26;  /* orange: layout, low-battery warning */
+@define-color red      #f85552;  /* red */
+@define-color pink     #df69ba;  /* purple: clock */
 
 * {
   font-family: "JetBrainsMono Nerd Font", "Font Awesome 7 Free", sans-serif;

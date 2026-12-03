@@ -1,6 +1,6 @@
 # alihypr
 
-A Gruvbox Light Hyprland desktop for Manjaro/Arch: floating pill waybar, frosted-glass
+An Everforest Light Hyprland desktop for Manjaro/Arch, built around a layered forest wallpaper: floating pill waybar, frosted-glass
 rofi/swaync/OSD, KDE-style keybindings, EN/FA keyboard layouts with Persian fonts, a
 scheduled night light, and animated wallpaper transitions.
 
@@ -24,7 +24,7 @@ alihypr/
 │   │   ├── hyprsunset.conf # night light schedule
 │   │   ├── *.sh            # helper scripts (see "Scripts")
 │   │   └── machine/        # per-machine files, seeded once, owned by nwg-displays
-│   ├── waybar/             # bar config, Gruvbox Light style, dark Mocha alt style, power menu
+│   ├── waybar/             # bar config, Everforest Light style, dark Mocha alt style, power menu
 │   ├── rofi/               # launcher theme
 │   ├── swaync/             # notification center colors
 │   ├── swayosd/            # volume/brightness popup style
@@ -220,7 +220,7 @@ All in `config/hypr/` unless noted, all `set -euo pipefail` bash.
 `config/tmux/tmux.conf` is the only tmux config (tmux reads `~/.config/tmux/tmux.conf`;
 do not keep a `~/.tmux.conf`). Needs tmux 3.6+ (tested on 3.8) and a Nerd Font.
 
-- **Theme:** Catppuccin Latte (light, default) or Tokyo Night (dark), toggled with
+- **Theme:** Everforest Light (default) or Everforest Dark, toggled with
   `prefix + T`. Colors live in `@c_*` options; the scripts read them via `scripts/_palette.sh`
   so status pills and fzf popups follow the theme.
 - **Status bar:** bottom, transparent, pill style. Session badge changes color by mode
@@ -263,10 +263,22 @@ are not wired into `status-right` by default; contexts matching `@kube_danger_re
 
 ## Theme
 
-Gruvbox Light everywhere: background `#fbf1c7`, text `#3c3836`, accent orange `#af3a03`,
-with purple `#8f3f71` / blue `#076678` for the active workspace pill.
+[Everforest](https://github.com/sainnhe/everforest) Light (medium) everywhere, chosen to
+match the forest wallpaper:
 
-- Windows: 2 px gaps, 8 px rounding, orange-to-yellow gradient border on focus, soft shadow.
+| Role | Colour | Used for |
+|---|---|---|
+| bg0 / bg1 / bg2 | `#fdf6e3` / `#f4f0d9` / `#efebd4` | surfaces, bar pills, cards |
+| text | `#5c6a72` (`#4f5b62` for large text) | labels, clock |
+| accent | aqua `#35a77c` | focused border, selections, bar border, lock avatar |
+| accent 2 | green `#8da101` | border gradient end |
+| warning / error | orange `#f57d26` / red `#f85552` | Caps Lock, low battery / failures |
+| info | blue `#3a94c5`, yellow `#dfa000`, purple `#df69ba` | workspace pill, brightness, clock |
+
+kitty and tmux also ship Everforest Dark for dark mode (kitty follows the system colour
+scheme; tmux toggles with `prefix + T`). wlogout icons are recoloured to `fg`/`bg0`.
+
+- Windows: 2 px gaps, 8 px rounding, aqua-to-green gradient border on focus, soft shadow.
 - Blur: on for waybar, rofi, swaync, swayosd and wlogout layers (`ignore_alpha = 0.2`).
 - Animations: spring-based window motion, popin open/close, sliding workspaces.
 - Fonts: JetBrainsMono Nerd Font (bar, rofi, lock), ComicShannsMono Nerd Font (kitty),
