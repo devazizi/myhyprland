@@ -1,0 +1,63 @@
+# Core packages from the official Arch/Manjaro repositories.
+# Install: sed -e "s/#.*//" -e "/^\s*$/d" packages/pacman.txt | sudo pacman -S --needed -
+
+# Compositor and Hypr ecosystem
+hyprland
+hyprlock
+hyprsunset
+hyprpolkitagent
+hyprland-guiutils
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
+qt5-wayland
+qt6-wayland
+
+# Bar, launcher, notifications, OSD
+waybar
+rofi
+rofi-emoji
+rofi-calc
+swaync
+swayosd
+libnotify
+
+# Terminal, file manager, display layout
+kitty
+dolphin
+nwg-displays
+
+# Wallpaper, clipboard, screenshots
+awww
+cliphist
+wl-clipboard
+wl-clip-persist
+grim
+slurp
+jq
+
+# Audio, brightness, media keys
+pipewire
+pipewire-pulse
+wireplumber
+pavucontrol
+brightnessctl
+playerctl
+
+# Network and Bluetooth
+networkmanager
+network-manager-applet
+nm-connection-editor
+bluez
+bluez-utils
+blueman
+
+# Look and feel
+xsettingsd
+adw-gtk-theme
+breeze-icons
+bibata-cursor-theme
+ttf-jetbrains-mono-nerd
+otf-comicshanns-nerd
+noto-fonts
+noto-fonts-emoji
+woff2-font-awesome

@@ -1,0 +1,1 @@
+-- Managed by nwg-displays. Apply workspace assignments in nwg-displays.

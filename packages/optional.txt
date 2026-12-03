@@ -1,0 +1,5 @@
+# Optional packages. Every reference to these in the config has a fallback.
+hyprshutdown     # Super+M graceful exit; falls back to hl.dsp.exit()
+btop             # waybar cpu module click (module not enabled by default)
+bluetui          # waybar bluetooth click fallback when blueman is missing
+python-pillow    # wallpapers/gen_devops_wallpaper.py

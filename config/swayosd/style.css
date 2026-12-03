@@ -1,0 +1,12 @@
+/* swayosd: Gruvbox Light pill popup for volume / brightness */
+window#osd {
+  border-radius: 999px;
+  border: 1px solid rgba(175, 58, 3, 0.35);
+  background: rgba(251, 241, 199, 0.85);
+  padding: 12px 20px;
+}
+window#osd #container { margin: 4px; }
+window#osd image, window#osd label { color: #3c3836; }
+window#osd progressbar, window#osd segmentedprogress { min-height: 8px; border-radius: 999px; background: transparent; border: none; }
+window#osd trough, window#osd segment { min-height: inherit; border-radius: inherit; border: none; background: rgba(189, 174, 147, 0.5); }
+window#osd progress, window#osd segment.active { min-height: inherit; border-radius: inherit; border: none; background: #af3a03; }

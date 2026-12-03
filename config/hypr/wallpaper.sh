@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Switch every monitor to a random wallpaper with an animated awww
+# transition. The focused monitor's transition grows out from the mouse
+# cursor; other monitors grow from the center.
+#
+# Landscape monitors use images in $WALLPAPER_DIR (default
+# ~/Pictures/wallpapers). Rotated (portrait) monitors use
+# $WALLPAPER_DIR/portrait when it has images. Falls back to Hyprland's
+# bundled wallpapers when nothing is found.
+set -euo pipefail
+
+dir="${WALLPAPER_DIR:-$HOME/Pictures/wallpapers}"
+
+list_images() {
+  find "$@" -maxdepth 1 -type f \
+    \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.gif' \) \
+    ! -iname 'lock*' 2>/dev/null || true
+}
+
+mapfile -t landscape < <(list_images "$dir")
+mapfile -t portrait < <(list_images "$dir/portrait")
+[ "${#landscape[@]}" -gt 0 ] || mapfile -t landscape < <(list_images /usr/share/hypr)
+[ "${#portrait[@]}" -gt 0 ] || portrait=("${landscape[@]}")
+[ "${#landscape[@]}" -gt 0 ] || { echo "No wallpapers found in $dir" >&2; exit 1; }
+
+# Pick a random image, avoiding the one already shown on that output.
+pick() {
+  local output=$1; shift
+  local current
+  current=$(awww query 2>/dev/null | awk -v o="$output:" '$2 == o' | sed -n 's/.*image: //p' || true)
+  local img
+  img=$(printf '%s\n' "$@" | grep -vxF "${current:-}" | shuf -n1 || true)
+  echo "${img:-$1}"
+}
+
+read -r cx cy < <(hyprctl cursorpos 2>/dev/null | tr -d ',' || echo "0 0")
+
+hyprctl monitors -j | jq -r '.[] | "\(.name) \(.transform) \(.x) \(.y) \(.focused)"' |
+while read -r name transform mx my focused; do
+  if (( transform % 2 == 1 )); then
+    img=$(pick "$name" "${portrait[@]}")
+  else
+    img=$(pick "$name" "${landscape[@]}")
+  fi
+
+  pos="center"
+  if [ "$focused" = "true" ]; then
+    # Cursor position relative to this monitor; hyprctl's origin is top-left.
+    pos="$((cx - mx)),$((cy - my))"
+  fi
+
+  awww img -o "$name" "$img" \
+    --transition-type grow \
+    --transition-pos "$pos" --invert-y \
+    --transition-duration 1.5 \
+    --transition-fps 60 \
+    --transition-bezier .43,1.19,1,.4 &
+done
+wait

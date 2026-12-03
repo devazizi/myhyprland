@@ -1,0 +1,64 @@
+/* Rofi: Gruvbox Light, matches waybar */
+configuration {
+  modi: "drun,run,window";
+  show-icons: true;
+  icon-theme: "breeze";
+  display-drun: "Apps";
+  display-run: "Run";
+  display-window: "Windows";
+  drun-display-format: "{name}";
+  font: "JetBrainsMono Nerd Font 11";
+}
+
+* {
+  /* Gruvbox Light */
+  base:     #fbf1c7;
+  glass:    #fbf1c7cc;
+  mantle:   #ebdbb2;
+  surface0: #d5c4a1;
+  surface1: #bdae93;
+  text:     #3c3836;
+  subtext:  #7c6f64;
+  mauve:    #af3a03;
+  blue:     #076678;
+  red:      #9d0006;
+
+  background-color: transparent;
+  text-color: @text;
+  margin: 0;
+  padding: 0;
+  spacing: 0;
+}
+
+window {
+  width: 560px;
+  background-color: @glass;
+  border: 2px;
+  border-color: #af3a0355;
+  border-radius: 14px;
+  padding: 14px;
+}
+
+mainbox { spacing: 10px; children: [ inputbar, listview ]; }
+
+inputbar {
+  background-color: #ebdbb2cc;
+  border-radius: 10px;
+  padding: 10px 14px;
+  spacing: 10px;
+  children: [ prompt, entry ];
+}
+prompt { text-color: @mauve; font: "JetBrainsMono Nerd Font Bold 11"; }
+entry  { placeholder: "Search..."; placeholder-color: @subtext; }
+
+listview { lines: 8; columns: 1; spacing: 4px; fixed-height: false; scrollbar: false; }
+
+element { padding: 8px 12px; border-radius: 8px; spacing: 10px; }
+element normal.normal, element alternate.normal { background-color: transparent; }
+element selected.normal {
+  background-color: @mauve;
+  text-color: @base;
+}
+element-icon { size: 22px; }
+element-text { text-color: inherit; vertical-align: 0.5; }
+element normal.urgent, element alternate.urgent { text-color: @red; }

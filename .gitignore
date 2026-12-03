@@ -1,0 +1,5 @@
+# Editor/session leftovers and local backups
+*.bak*
+*~
+__pycache__/
+.env

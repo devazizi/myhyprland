@@ -1,0 +1,268 @@
+# alihypr
+
+A Gruvbox Light Hyprland desktop for Manjaro/Arch: floating pill waybar, frosted-glass
+rofi/swaync/OSD, KDE-style keybindings, EN/FA keyboard layouts with Persian fonts, a
+scheduled night light, and animated wallpaper transitions.
+
+Written for **Hyprland 0.57** with the **Lua config** (`hyprland.lua`, `hl.*` API).
+It does not work with the older `hyprland.conf` syntax, and it runs side by side with
+KDE Plasma on the same machine (Dolphin, Breeze icons, KDE portal).
+
+## Repository layout
+
+```
+alihypr/
+├── install.py              # dry-run-by-default installer (symlinks + backups)
+├── packages/
+│   ├── pacman.txt          # official repo packages (required)
+│   ├── aur.txt             # AUR packages
+│   └── optional.txt        # nice-to-have, all have fallbacks
+├── config/                 # mirrors ~/.config
+│   ├── hypr/
+│   │   ├── hyprland.lua    # main compositor config
+│   │   ├── hyprlock.conf   # lock screen
+│   │   ├── hyprsunset.conf # night light schedule
+│   │   ├── *.sh            # helper scripts (see "Scripts")
+│   │   └── machine/        # per-machine files, seeded once, owned by nwg-displays
+│   ├── waybar/             # bar config, Gruvbox Light style, dark Mocha alt style, power menu
+│   ├── rofi/               # launcher theme
+│   ├── swaync/             # notification center colors
+│   ├── swayosd/            # volume/brightness popup style
+│   ├── wlogout/            # logout grid (layout, style, recolored icons)
+│   ├── kitty/              # terminal + light/dark auto themes
+│   ├── nwg-displays/       # display layout GUI settings
+│   ├── xsettingsd/         # XWayland GTK settings
+│   ├── gtk-3.0/ gtk-4.0/   # settings.ini only (adw-gtk3, breeze icons, Bibata cursor)
+│   └── fontconfig/         # Noto + Vazirmatn fallback for Persian
+└── wallpapers/
+    ├── devops-light.png              # landscape
+    ├── portrait/devops-light-portrait.png
+    └── gen_devops_wallpaper.py       # regenerates both (Pillow)
+```
+
+## Components
+
+| Role | Tool | Config |
+|---|---|---|
+| Compositor | Hyprland 0.57 (Lua) | `hypr/hyprland.lua` |
+| Bar | waybar | `waybar/config.jsonc`, `waybar/style.css` |
+| Launcher, menus, emoji, calculator | rofi + rofi-emoji + rofi-calc | `rofi/config.rasi` |
+| Notifications | swaync | `swaync/style.css` (colors over the stock style) |
+| Volume/brightness OSD | swayosd | `swayosd/style.css` |
+| Lock screen | hyprlock | `hypr/hyprlock.conf` |
+| Night light | hyprsunset | `hypr/hyprsunset.conf`, `hypr/nightlight.sh` |
+| Wallpaper | awww (swww fork) | `hypr/wallpaper.sh` |
+| Clipboard history | cliphist + wl-clip-persist | `hypr/clipboard.sh` |
+| Screenshots | grim + slurp | `hypr/screenshot.sh` |
+| Polkit agent | hyprpolkitagent (systemd user unit) | started from autostart |
+| Network / Bluetooth tray | nm-applet, blueman-applet | waybar modules + `hypr/wifi-menu.sh` |
+| Monitor layout | nwg-displays | writes `hypr/monitors.lua`, `hypr/workspaces.lua` |
+| Terminal / files | kitty / dolphin | `kitty/` |
+| Logout grid | wlogout | `wlogout/` (styled, not bound by default) |
+
+### Autostart (`hl.on("hyprland.start")`)
+
+hyprpolkitagent, waybar, swaync, nm-applet, blueman-applet, two cliphist watchers
+(text and images), wl-clip-persist, awww-daemon, swayosd-server, hyprsunset, then
+`wallpaper.sh` after one second.
+
+## Install
+
+Prerequisites: Manjaro/Arch, a display manager that lists Hyprland sessions (SDDM here),
+and an AUR helper (`yay`) for the AUR list.
+
+1. Clone:
+
+   ```bash
+   git clone <remote-url> ~/Workspace/alihypr
+   ```
+
+2. Install packages:
+
+   ```bash
+   sed -e 's/#.*//' -e '/^\s*$/d' ~/Workspace/alihypr/packages/pacman.txt | sudo pacman -S --needed -
+   ```
+
+   ```bash
+   sed -e 's/#.*//' -e '/^\s*$/d' ~/Workspace/alihypr/packages/aur.txt | yay -S --needed -
+   ```
+
+   ```bash
+   sed -e 's/#.*//' -e '/^\s*$/d' ~/Workspace/alihypr/packages/optional.txt | sudo pacman -S --needed -
+   ```
+
+3. Preview, then apply the dotfiles:
+
+   ```bash
+   python3 ~/Workspace/alihypr/install.py
+   ```
+
+   ```bash
+   python3 ~/Workspace/alihypr/install.py --apply
+   ```
+
+   - Files under `config/` are **symlinked** into `~/.config`, so editing either side edits
+     the repo. Use `--copy` for plain copies instead.
+   - `config/hypr/machine/*` and the wallpapers are **copied only if missing**: nwg-displays
+     rewrites the monitor files and they differ per machine.
+   - Every file that gets replaced is moved to `~/.local/state/alihypr/backup-<timestamp>/`.
+   - Re-running is idempotent (`Nothing to do` when everything is in place).
+
+4. Log out and pick **Hyprland** in the display manager, or run `hyprctl reload` in a running
+   session (restart waybar/swaync for their changes).
+
+### Verify
+
+```bash
+hyprctl version | head -1
+```
+
+```bash
+hyprctl configerrors
+```
+
+Expected: Hyprland 0.57.x and no config errors. Then check that waybar, the tray icons and
+notifications (`notify-send test`) show up.
+
+### Rollback
+
+Remove the symlinks the installer created and copy the backup back:
+
+```bash
+find ~/.config -type l -lname "$HOME/Workspace/alihypr/*" -print -delete
+```
+
+```bash
+cp -a ~/.local/state/alihypr/backup-<timestamp>/. ~/
+```
+
+## Keybindings
+
+`SUPER` is the main modifier.
+
+### Apps and menus
+
+| Keys | Action |
+|---|---|
+| `SUPER + Q` | kitty |
+| `SUPER + E` | dolphin |
+| `SUPER + R` | rofi app launcher |
+| `SUPER + V` | clipboard history (cliphist) |
+| `SUPER + TAB` | window overview, grouped by workspace (`overview.sh`) |
+| `SUPER + .` | emoji picker |
+| `SUPER + =` | calculator (rofi-calc) |
+| `SUPER + N` | toggle night light |
+| `SUPER + W` | next random wallpaper |
+| `SUPER + ESC` | power menu (lock / logout / suspend / reboot / shutdown) |
+| `SUPER + M` | exit Hyprland (`hyprshutdown` if installed) |
+| `CTRL + ALT + L`, `XF86ScreenSaver` | lock (hyprlock, never stacked twice) |
+| `ALT + SHIFT` / `SHIFT + ALT` | switch EN/FA on all keyboards |
+
+### Windows
+
+| Keys | Action |
+|---|---|
+| `SUPER + C` | close window |
+| `SUPER + F` | fullscreen |
+| `SUPER + SHIFT + V` | toggle floating |
+| `SUPER + P` | pseudo-tile |
+| `SUPER + I / J / K / L` | focus up / left / down / right |
+| `SUPER + arrows` | focus in direction |
+| `SUPER + SHIFT + arrows` | move window |
+| `SUPER + CTRL + arrows` | resize by 40 px (repeats) |
+| `SUPER + LMB / RMB drag` | move / resize |
+| `ALT + TAB` | cycle windows and raise |
+
+### Workspaces and monitors
+
+| Keys | Action |
+|---|---|
+| `SUPER + 1..5` | go to workspace (five only) |
+| `SUPER + SHIFT + 1..5` | move window to workspace |
+| `SUPER + ALT + left/right`, `SUPER + scroll` | previous / next workspace |
+| `SUPER + S` / `SUPER + SHIFT + S` | toggle / send to scratchpad `special:magic` |
+| `SUPER + SHIFT + < / >` | move current workspace to previous / next monitor |
+| 3-finger horizontal swipe | switch workspace |
+
+### Screenshots (saved to `~/Pictures/Screenshots` and copied)
+
+| Keys | Capture |
+|---|---|
+| `Print` | focused monitor |
+| `SUPER + Print` | active window |
+| `SHIFT + Print`, `SUPER + SHIFT + Print` | select region (Esc cancels) |
+| `CTRL + Print` | all monitors |
+
+Media keys: volume/mute/mic-mute and brightness go through swayosd (with `wpctl` /
+`brightnessctl` fallback) and work on the lock screen; play/pause/next/prev use `playerctl`.
+
+## Scripts
+
+All in `config/hypr/` unless noted, all `set -euo pipefail` bash.
+
+| Script | Usage | Notes |
+|---|---|---|
+| `wallpaper.sh` | no args | Random image per monitor from `$WALLPAPER_DIR` (default `~/Pictures/wallpapers`), portrait monitors use `portrait/`. Files named `lock*` are skipped. Grow transition from the cursor on the focused monitor. Falls back to `/usr/share/hypr`. |
+| `screenshot.sh` | `screen\|window\|area\|all` | `$SCREENSHOT_DIR` overrides the output folder. |
+| `clipboard.sh` | `copy\|delete\|wipe` | rofi picker over cliphist. |
+| `overview.sh` | no args | All mapped windows with app icons; picking one focuses it across workspaces/monitors. |
+| `nightlight.sh` | `toggle\|status` | Toggles 4800 K via `hyprctl hyprsunset`; `status` prints JSON for waybar and refreshes it with `SIGRTMIN+9`. |
+| `wifi-menu.sh` | no args | rofi + nmcli network picker. Never handles passwords; nm-applet's secret agent asks for them. |
+| `waybar/power-menu.sh` | no args | rofi power menu used by the bar button and `SUPER + ESC`. |
+
+## Theme
+
+Gruvbox Light everywhere: background `#fbf1c7`, text `#3c3836`, accent orange `#af3a03`,
+with purple `#8f3f71` / blue `#076678` for the active workspace pill.
+
+- Windows: 2 px gaps, 8 px rounding, orange-to-yellow gradient border on focus, soft shadow.
+- Blur: on for waybar, rofi, swaync, swayosd and wlogout layers (`ignore_alpha = 0.2`).
+- Animations: spring-based window motion, popin open/close, sliding workspaces.
+- Fonts: JetBrainsMono Nerd Font (bar, rofi, lock), ComicShannsMono Nerd Font (kitty),
+  Vazirmatn (GTK UI and Persian fallback), Noto for Latin.
+- Cursor: Bibata-Modern-Classic 24. GTK theme: adw-gtk3 light. Icons: Breeze.
+- Kitty picks `light-theme.auto.conf` / `dark-theme.auto.conf` from the system color scheme.
+- `waybar/style-mocha-dark.css` is a ready Catppuccin Mocha alternative; point waybar at it
+  with `waybar -s ~/.config/waybar/style-mocha-dark.css`.
+- Regenerate the wallpapers (deterministic, 3840x2160 + 2160x3840):
+
+  ```bash
+  python3 ~/Workspace/alihypr/wallpapers/gen_devops_wallpaper.py ~/Pictures/wallpapers
+  ```
+
+## Machine-specific settings
+
+Adjust these on a new machine:
+
+| Where | Value | What to change |
+|---|---|---|
+| `hypr/monitors.lua`, `hypr/workspaces.lua` | eDP-1 + HDMI-A-2 side by side | Run `nwg-displays` and apply; it rewrites both files. |
+| `hypr/hyprlock.conf` | `background { monitor = eDP-1 / HDMI-A-2 }` | Your output names (`hyprctl monitors`). |
+| `waybar/config.jsonc` | `network.interface = wlp58s0` | Your Wi-Fi interface (`ip link`). |
+| `waybar/config.jsonc` | `backlight.device = intel_backlight` | `ls /sys/class/backlight`. |
+| `hypr/hyprland.lua` | `hl.device({ name = "epic-mouse-v1" })` | Example from upstream; harmless if absent. |
+| `hypr/hyprland.lua` | `kb_layout = "us,ir"` | Your layouts. |
+| `hypr/hyprsunset.conf` | on 19:30, off 07:00, 4800 K | Schedule and temperature. |
+
+## Known quirks
+
+- Autostart runs `hyprsunset` twice: once plain (schedule) and once with `-t 4800`. The
+  second instance forces warm light at login regardless of time of day.
+- `hypridle` is installed but not configured, so there is no auto-lock or screen-off on
+  idle. Add `hypr/hypridle.conf` and an autostart entry if you want it.
+- `ALT + TAB` is bound twice on purpose: cycle to the next window, then raise it.
+- Old `hyprctl dispatch <name>` syntax is parsed as Lua in 0.57; dispatches from scripts
+  use the `hyprctl dispatch 'hl.dsp.…'` form.
+- GTK `gtk.css`/`colors.css` and `gtkrc*` are generated by KDE Plasma and are deliberately
+  not tracked; only `settings.ini` is.
+
+## Troubleshooting
+
+| Symptom | Check |
+|---|---|
+| Black background, no wallpaper | `pgrep awww-daemon`; run `~/.config/hypr/wallpaper.sh` in a terminal for errors; make sure `~/Pictures/wallpapers` has images. |
+| Waybar network shows offline on Wi-Fi | Wrong `network.interface`; see machine-specific table. |
+| Clipboard history empty | `pgrep -af "cliphist store"` should show two watchers. |
+| Night light icon stale | `pkill -RTMIN+9 waybar`; `hyprctl hyprsunset temperature`. |
+| Config errors after edits | `hyprctl configerrors`; Lua errors name the line in `hyprland.lua`. |
+| Polkit prompts never appear | `systemctl --user status hyprpolkitagent`. |
