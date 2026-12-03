@@ -357,8 +357,10 @@ hl.bind("XF86ScreenSaver",  hl.dsp.exec_cmd(lock))  -- dedicated lock key, if pr
 
 -- Alt+Shift (either order) switches EN/FA on every keyboard at once, like KDE/Windows.
 -- The xkb grp:alt_shift_toggle option would switch only the keyboard it was pressed on.
-hl.bind("ALT + Shift_L",   hl.dsp.exec_cmd("hyprctl switchxkblayout all next"))
-hl.bind("SHIFT + Alt_L",   hl.dsp.exec_cmd("hyprctl switchxkblayout all next"))
+-- locked = true: also works on the lock screen (hyprlock), so the password
+-- can be typed in the right layout. Binds without it are ignored while locked.
+hl.bind("ALT + Shift_L",   hl.dsp.exec_cmd("hyprctl switchxkblayout all next"), { locked = true })
+hl.bind("SHIFT + Alt_L",   hl.dsp.exec_cmd("hyprctl switchxkblayout all next"), { locked = true })
 -- Move focus with Super + I/J/K/L (up/left/down/right).
 hl.bind(mainMod .. " + I", hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + J", hl.dsp.focus({ direction = "left" }))
