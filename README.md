@@ -30,6 +30,7 @@ alihypr/
 │   ├── swayosd/            # volume/brightness popup style
 │   ├── wlogout/            # logout grid (layout, style, recolored icons)
 │   ├── kitty/              # terminal + light/dark auto themes
+│   ├── tmux/               # tmux.conf + status/popup scripts (see "tmux")
 │   ├── nwg-displays/       # display layout GUI settings
 │   ├── xsettingsd/         # XWayland GTK settings
 │   ├── gtk-3.0/ gtk-4.0/   # settings.ini only (adw-gtk3, breeze icons, Bibata cursor)
@@ -58,6 +59,7 @@ alihypr/
 | Network / Bluetooth tray | nm-applet, blueman-applet | waybar modules + `hypr/wifi-menu.sh` |
 | Monitor layout | nwg-displays | writes `hypr/monitors.lua`, `hypr/workspaces.lua` |
 | Terminal / files | kitty / dolphin | `kitty/` |
+| Multiplexer | tmux 3.6+ | `tmux/tmux.conf`, `tmux/scripts/` |
 | Logout grid | wlogout | `wlogout/` (styled, not bound by default) |
 
 ### Autostart (`hl.on("hyprland.start")`)
@@ -209,6 +211,52 @@ All in `config/hypr/` unless noted, all `set -euo pipefail` bash.
 | `nightlight.sh` | `toggle\|status` | Toggles 4800 K via `hyprctl hyprsunset`; `status` prints JSON for waybar and refreshes it with `SIGRTMIN+9`. |
 | `wifi-menu.sh` | no args | rofi + nmcli network picker. Never handles passwords; nm-applet's secret agent asks for them. |
 | `waybar/power-menu.sh` | no args | rofi power menu used by the bar button and `SUPER + ESC`. |
+
+## tmux
+
+`config/tmux/tmux.conf` is the only tmux config (tmux reads `~/.config/tmux/tmux.conf`;
+do not keep a `~/.tmux.conf`). Needs tmux 3.6+ (tested on 3.8) and a Nerd Font.
+
+- **Theme:** Catppuccin Latte (light, default) or Tokyo Night (dark), toggled with
+  `prefix + T`. Colors live in `@c_*` options; the scripts read them via `scripts/_palette.sh`
+  so status pills and fzf popups follow the theme.
+- **Status bar:** bottom, transparent, pill style. Session badge changes color by mode
+  (normal green, prefix yellow, copy purple, synced panes red). Git branch pill on clients
+  wider than 150 columns, then date/time.
+- **Prefixes:** `C-b` and `C-a`. Reload with `prefix + r`.
+- **Copy mode:** vi keys; everything copies to the Wayland clipboard with `wl-copy`
+  (and OSC 52). Double/triple click copies a word/line.
+- **Plugins:** TPM with tmux-resurrect and tmux-continuum, loaded only if TPM is cloned:
+
+  ```bash
+  git clone https://github.com/tmux-plugins/tpm ~/.config/tmux/plugins/tpm
+  ```
+
+  then `prefix + I`. `plugins/` is not tracked.
+
+| Keys | Action |
+|---|---|
+| `prefix + c` / `M-n` | new window in the current directory |
+| `prefix + \|` `%` / `-` `"` | split side by side / stacked (keeps directory) |
+| `prefix + \` / `_` | full-height / full-width split |
+| `prefix + h j k l`, `M-h j k l` | select pane |
+| `C-h j k l` | move between panes and vim splits (vim-tmux-navigator; no wrap) |
+| `prefix + H J K L` | resize pane by 5 |
+| `M-z` | zoom pane |
+| `M-1..9`, `M-H` / `M-L` | select window / previous / next |
+| `prefix + Tab` / `BSpace` | last window / last session |
+| `prefix + y` | toggle synchronize-panes |
+| `prefix + f` | fuzzy session picker; creates sessions for `~/Workspace/*` (`$TMUX_PROJECT_ROOTS`) |
+| `prefix + t` | persistent scratch terminal popup |
+| `prefix + e` | yazi popup in the current directory |
+| `prefix + u` | pick URLs from the pane (enter opens, `C-y` copies) |
+| `prefix + C-k` / `C-n` | switch kube context / namespace (fzf) |
+| `prefix + Enter` / `/` | copy mode / incremental search |
+| `prefix + Q` | kill session (with confirmation) |
+
+`scripts/kube-status.sh` and `scripts/battery-status.sh` are ready-made status pills that
+are not wired into `status-right` by default; contexts matching `@kube_danger_regex`
+(`prod`) render red.
 
 ## Theme
 

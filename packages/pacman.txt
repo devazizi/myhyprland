@@ -61,3 +61,7 @@ otf-comicshanns-nerd
 noto-fonts
 noto-fonts-emoji
 woff2-font-awesome
+
+# Terminal multiplexer
+tmux
+fzf
