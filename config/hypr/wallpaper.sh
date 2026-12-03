@@ -7,6 +7,9 @@
 # ~/Pictures/wallpapers). Rotated (portrait) monitors use
 # $WALLPAPER_DIR/portrait when it has images. Falls back to Hyprland's
 # bundled wallpapers when nothing is found.
+#
+# Theme-aware: images whose name contains "-light" or "-dark" are only used
+# in that theme (state file written by theme.py); untagged images suit both.
 set -euo pipefail
 
 dir="${WALLPAPER_DIR:-$HOME/Pictures/wallpapers}"
@@ -17,8 +20,13 @@ list_images() {
     ! -iname 'lock*' 2>/dev/null || true
 }
 
-mapfile -t landscape < <(list_images "$dir")
-mapfile -t portrait < <(list_images "$dir/portrait")
+theme=$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/alihypr/theme" 2>/dev/null || echo light)
+other=light; [ "$theme" = light ] && other=dark
+# Drop images tagged with the other theme.
+for_theme() { grep -viE -- "-${other}([.-]|$)" || true; }
+
+mapfile -t landscape < <(list_images "$dir" | for_theme)
+mapfile -t portrait < <(list_images "$dir/portrait" | for_theme)
 [ "${#landscape[@]}" -gt 0 ] || mapfile -t landscape < <(list_images /usr/share/hypr)
 [ "${#portrait[@]}" -gt 0 ] || portrait=("${landscape[@]}")
 [ "${#landscape[@]}" -gt 0 ] || { echo "No wallpapers found in $dir" >&2; exit 1; }

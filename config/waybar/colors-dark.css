@@ -1,0 +1,17 @@
+/* waybar palette: Everforest Dark (medium). Same role names as colors-light.css. */
+@define-color base     #2d353b;  /* bg0 */
+@define-color mantle   #343f44;  /* bg1 */
+@define-color surface0 #3d484d;  /* bg2 */
+@define-color surface1 #475258;  /* bg3 */
+@define-color overlay0 #859289;  /* grey1 */
+@define-color text     #d3c6aa;  /* fg */
+@define-color subtext  #9da9a0;  /* grey2 */
+@define-color mauve    #83c092;  /* aqua: main accent */
+@define-color blue     #7fbbb3;  /* blue */
+@define-color sapphire #7fbbb3;  /* blue */
+@define-color teal     #83c092;  /* aqua */
+@define-color green    #a7c080;  /* green */
+@define-color yellow   #dbbc7f;  /* yellow */
+@define-color peach    #e69875;  /* orange */
+@define-color red      #e67e80;  /* red */
+@define-color pink     #d699b6;  /* purple */

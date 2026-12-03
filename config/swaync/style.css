@@ -1,20 +1,5 @@
-/* swaync: default style with Everforest Light colors.
-   Only the color variables are overridden; layout comes from the default. */
+/* swaync: stock layout with Everforest Light or Dark colours.
+   colors.css is a symlink that theme.py points at colors-light.css or
+   colors-dark.css; it only overrides the stock colour variables. */
 @import url("file:///etc/xdg/swaync/style.css");
-
-:root {
-  --cc-bg: rgba(253, 246, 227, 0.78);
-  --noti-border-color: rgba(53, 167, 124, 0.25);
-  --noti-bg: 244, 240, 217;  /* bg1 #f4f0d9, bare triple: swaync wraps it in rgba() */
-  --noti-bg-alpha: 0.82;
-  --noti-bg-darker: rgb(239, 235, 212);
-  --noti-bg-hover: rgb(239, 235, 212);
-  --noti-bg-focus: rgba(230, 226, 204, 0.8);
-  --noti-close-bg: rgb(230, 226, 204);
-  --noti-close-bg-hover: rgb(189, 195, 175);
-  --text-color: rgb(79, 91, 98);
-  --text-color-disabled: rgb(147, 159, 145);
-  --bg-selected: rgb(53, 167, 124);
-  --notification-shadow: 0 0 0 1px rgba(79, 91, 98, 0.12),
-    0 1px 3px 1px rgba(79, 91, 98, 0.15), 0 2px 6px 2px rgba(79, 91, 98, 0.08);
-}
+@import url("colors.css");

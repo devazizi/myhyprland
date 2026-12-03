@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Theme switcher
+Comment=Pick light or dark theme
+Keywords=theme;dark;light;appearance;night;
+Icon=preferences-desktop-theme
+Exec=sh -c "exec ~/.config/hypr/theme.py menu"
+Terminal=false
+Categories=Settings;DesktopSettings;
+NoDisplay=false

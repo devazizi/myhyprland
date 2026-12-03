@@ -1,0 +1,6 @@
+/* swayosd palette: Everforest Dark */
+@define-color osd_bg     rgba(45, 53, 59, 0.88);
+@define-color osd_border rgba(131, 192, 146, 0.35);
+@define-color osd_fg     #d3c6aa;
+@define-color osd_trough rgba(86, 99, 95, 0.6);
+@define-color osd_accent #83c092;

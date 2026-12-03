@@ -1,0 +1,21 @@
+/* wlogout palette: Everforest Light. Icons: dark glyphs, light on hover. */
+@define-color wl_window       rgba(253, 246, 227, 0.55);
+@define-color wl_fg           #4f5b62;
+@define-color wl_button       rgba(239, 235, 212, 0.82);
+@define-color wl_border       rgba(189, 195, 175, 0.6);
+@define-color wl_accent       #35a77c;
+@define-color wl_hover        rgba(53, 167, 124, 0.92);
+@define-color wl_on_accent    #fdf6e3;
+@define-color wl_danger       rgba(248, 85, 82, 0.92);
+@define-color wl_danger_border #f85552;
+
+#lock     { background-image: image(url("icons/lock-dark.png")); }
+#logout   { background-image: image(url("icons/logout-dark.png")); }
+#suspend  { background-image: image(url("icons/suspend-dark.png")); }
+#reboot   { background-image: image(url("icons/reboot-dark.png")); }
+#shutdown { background-image: image(url("icons/shutdown-dark.png")); }
+#lock:hover     { background-image: image(url("icons/lock-light.png")); }
+#logout:hover   { background-image: image(url("icons/logout-light.png")); }
+#suspend:hover  { background-image: image(url("icons/suspend-light.png")); }
+#reboot:hover   { background-image: image(url("icons/reboot-light.png")); }
+#shutdown:hover { background-image: image(url("icons/shutdown-light.png")); }

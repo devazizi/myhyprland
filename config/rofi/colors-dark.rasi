@@ -1,0 +1,15 @@
+/* rofi palette: Everforest Dark (medium) */
+* {
+  base:        #2d353b;
+  glass:       #2d353bd9;
+  mantle:      #343f44;
+  surface0:    #3d484d;
+  surface1:    #56635f;
+  text:        #d3c6aa;
+  subtext:     #859289;
+  mauve:       #83c092;
+  blue:        #7fbbb3;
+  red:         #e67e80;
+  border-soft: #83c09255;
+  input-bg:    #3d484dcc;
+}

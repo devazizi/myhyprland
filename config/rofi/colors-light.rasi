@@ -1,0 +1,15 @@
+/* rofi palette: Everforest Light */
+* {
+  base:        #fdf6e3;
+  glass:       #fdf6e3cc;
+  mantle:      #efebd4;
+  surface0:    #e6e2cc;
+  surface1:    #bdc3af;
+  text:        #4f5b62;
+  subtext:     #829181;
+  mauve:       #35a77c;
+  blue:        #3a94c5;
+  red:         #f85552;
+  border-soft: #35a77c55;
+  input-bg:    #efebd4cc;
+}

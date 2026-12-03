@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import filecmp
 import shutil
+import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -38,7 +39,7 @@ def plan() -> list[tuple[Path, Path, str]]:
     """Return (source, destination, mode) for every managed file."""
     items: list[tuple[Path, Path, str]] = []
     for src in sorted(CONFIG_SRC.rglob("*")):
-        if not src.is_file():
+        if not src.is_file() or "__pycache__" in src.parts:
             continue
         if MACHINE_SRC in src.parents:
             items.append((src, CONFIG_DST / "hypr" / src.name, "seed"))
@@ -103,7 +104,13 @@ def main() -> int:
         print(f"\nApplied {changed} change(s).")
         if backed_up:
             print(f"Backed up {backed_up} file(s) to {backup}")
+        # Create the light/dark colour links (waybar/colors.css, ...) for the
+        # saved theme; the styles import them and fail to load without them.
+        theme = CONFIG_DST / "hypr" / "theme.py"
+        if theme.exists():
+            subprocess.run([sys.executable, str(theme), "ensure"], check=False)
         print("Reload with: hyprctl reload  (waybar/swaync: restart them or log out and in)")
+        print("Switch light/dark with Super+T or: ~/.config/hypr/theme.py dark")
     return 0
 
 

@@ -1,14 +1,17 @@
-/* wlogout: Everforest Light glass grid. Esc closes; l/e/u/r/s are shortcuts.
-   Icons are recolored copies in ./icons (paths are relative to this file) (dark + light). */
+/* wlogout: Everforest glass grid. Esc closes; l/e/u/r/s are shortcuts.
+   theme.css (symlink to theme-light.css / theme-dark.css, set by theme.py)
+   holds the colours and which recoloured icon set to use. */
+@import url("theme.css");
+
 * { background-image: none; box-shadow: none; font-family: "JetBrainsMono Nerd Font"; }
 
-window { background-color: rgba(253, 246, 227, 0.55); }
+window { background-color: @wl_window; }
 
 button {
-  color: #4f5b62;
+  color: @wl_fg;
   font-size: 17px;
-  background-color: rgba(239, 235, 212, 0.82);
-  border: 2px solid rgba(189, 195, 175, 0.6);
+  background-color: @wl_button;
+  border: 2px solid @wl_border;
   border-radius: 24px;
   margin: 14px;
   background-repeat: no-repeat;
@@ -17,22 +20,11 @@ button {
   transition: all 0.15s ease;
 }
 /* keyboard focus: outline only, so it never looks like a second hover */
-button:focus { border-color: #35a77c; }
+button:focus { border-color: @wl_accent; }
 button:hover {
-  color: #fdf6e3;
-  background-color: rgba(53, 167, 124, 0.92);
-  border-color: #35a77c;
+  color: @wl_on_accent;
+  background-color: @wl_hover;
+  border-color: @wl_accent;
   background-size: 72px;
 }
-#shutdown:hover { background-color: rgba(248, 85, 82, 0.92); border-color: #f85552; }
-
-#lock     { background-image: image(url("icons/lock-dark.png")); }
-#logout   { background-image: image(url("icons/logout-dark.png")); }
-#suspend  { background-image: image(url("icons/suspend-dark.png")); }
-#reboot   { background-image: image(url("icons/reboot-dark.png")); }
-#shutdown { background-image: image(url("icons/shutdown-dark.png")); }
-#lock:hover     { background-image: image(url("icons/lock-light.png")); }
-#logout:hover   { background-image: image(url("icons/logout-light.png")); }
-#suspend:hover  { background-image: image(url("icons/suspend-light.png")); }
-#reboot:hover   { background-image: image(url("icons/reboot-light.png")); }
-#shutdown:hover { background-image: image(url("icons/shutdown-light.png")); }
+#shutdown:hover { background-color: @wl_danger; border-color: @wl_danger_border; }

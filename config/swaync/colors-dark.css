@@ -1,0 +1,17 @@
+/* swaync palette: Everforest Dark (variables of the stock style). */
+:root {
+  --cc-bg: rgba(45, 53, 59, 0.82);
+  --noti-border-color: rgba(131, 192, 146, 0.25);
+  --noti-bg: 52, 63, 68;  /* bg1 #343f44, bare triple: swaync wraps it in rgba() */
+  --noti-bg-alpha: 0.86;
+  --noti-bg-darker: rgb(61, 72, 77);
+  --noti-bg-hover: rgb(61, 72, 77);
+  --noti-bg-focus: rgba(71, 82, 88, 0.8);
+  --noti-close-bg: rgb(71, 82, 88);
+  --noti-close-bg-hover: rgb(86, 99, 95);
+  --text-color: rgb(211, 198, 170);
+  --text-color-disabled: rgb(133, 146, 137);
+  --bg-selected: rgb(131, 192, 146);
+  --notification-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25),
+    0 1px 3px 1px rgba(0, 0, 0, 0.30), 0 2px 6px 2px rgba(0, 0, 0, 0.20);
+}

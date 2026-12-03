@@ -1,6 +1,6 @@
 # alihypr
 
-An Everforest Light Hyprland desktop for Manjaro/Arch, built around a layered forest wallpaper: floating pill waybar, frosted-glass
+An Everforest Light/Dark Hyprland desktop for Manjaro/Arch (switch with `Super+T`), built around a layered forest wallpaper: floating pill waybar, frosted-glass
 rofi/swaync/OSD, KDE-style keybindings, EN/FA keyboard layouts with Persian fonts, a
 scheduled night light, and animated wallpaper transitions.
 
@@ -20,15 +20,16 @@ alihypr/
 ├── config/                 # mirrors ~/.config
 │   ├── hypr/
 │   │   ├── hyprland.lua    # main compositor config
-│   │   ├── hyprlock.conf   # lock screen
+│   │   ├── hyprlock.conf   # lock screen (colours: hyprlock-colors-{light,dark}.conf)
+│   │   ├── theme.py        # light/dark switcher (see "Theme")
 │   │   ├── hyprsunset.conf # night light schedule
 │   │   ├── *.sh            # helper scripts (see "Scripts")
 │   │   └── machine/        # per-machine files, seeded once, owned by nwg-displays
-│   ├── waybar/             # bar config, Everforest Light style, dark Mocha alt style, power menu
-│   ├── rofi/               # launcher theme
-│   ├── swaync/             # notification center colors
-│   ├── swayosd/            # volume/brightness popup style
-│   ├── wlogout/            # logout grid (layout, style, recolored icons)
+│   ├── waybar/             # bar config, style + colors-{light,dark}.css, Mocha alt style, power menu
+│   ├── rofi/               # launcher theme + colors-{light,dark}.rasi
+│   ├── swaync/             # notification center colours (colors-{light,dark}.css)
+│   ├── swayosd/            # volume/brightness popup style + colors-{light,dark}.css
+│   ├── wlogout/            # logout grid (layout, style, theme-{light,dark}.css, recoloured icons)
 │   ├── kitty/              # terminal + light/dark auto themes
 │   ├── tmux/               # tmux.conf + status/popup scripts (see "tmux")
 │   ├── nvim/               # init.vim: Neovim reuses ~/.vimrc (see "Vim")
@@ -37,11 +38,13 @@ alihypr/
 │   └── fontconfig/         # Noto + Vazirmatn fallback for Persian
 ├── home/                   # mirrors ~ (dotfiles outside ~/.config)
 │   ├── .vimrc              # Vim + Neovim config (see "Vim")
-│   └── .vim/colors/        # kitty-gruvbox (active) + fallback colorschemes
+│   ├── .vim/colors/        # kitty-gruvbox (active) + fallback colorschemes
+│   └── .local/share/applications/  # "Light theme" / "Dark theme" / "Theme switcher" launcher entries
 └── wallpapers/
-    ├── forest-light.png              # current: layered misty pine forest, landscape
-    ├── portrait/forest-light-portrait.png
-    ├── gen_forest_wallpaper.py       # regenerates both forest images (Pillow)
+    ├── forest-light.png              # light theme: layered misty pine forest (day)
+    ├── forest-dark.png               # dark theme: same forest at night (moon, stars)
+    ├── portrait/forest-{light,dark}-portrait.png
+    ├── gen_forest_wallpaper.py       # regenerates the forest images, day and night (Pillow)
     ├── old/devops-light*.png         # previous DevOps wallpapers (not rotated)
     └── gen_devops_wallpaper.py       # regenerates the DevOps images
 ```
@@ -160,6 +163,7 @@ cp -a ~/.local/state/alihypr/backup-<timestamp>/. ~/
 | `SUPER + .` | emoji picker |
 | `SUPER + =` | calculator (rofi-calc) |
 | `SUPER + N` | toggle night light |
+| `SUPER + T` | light/dark theme picker (rofi) |
 | `SUPER + W` | next random wallpaper |
 | `SUPER + ESC` | power menu (lock / logout / suspend / reboot / shutdown) |
 | `SUPER + M` | exit Hyprland (`hyprshutdown` if installed) |
@@ -285,8 +289,35 @@ vim -Nu ~/.vimrc -es -c 'redir! > /dev/stdout | echo g:colors_name | redir END' 
 
 ## Theme
 
-[Everforest](https://github.com/sainnhe/everforest) Light (medium) everywhere, chosen to
-match the forest wallpaper:
+[Everforest](https://github.com/sainnhe/everforest) Light or Dark (medium) everywhere,
+chosen to match the forest wallpaper (day or night).
+
+### Switching light/dark
+
+`Super + T` opens a rofi picker; the app launcher (`Super + R`) also has "Light theme",
+"Dark theme" and "Theme switcher" entries. From a shell:
+
+```bash
+~/.config/hypr/theme.py dark      # or: light | toggle | menu | current
+```
+
+The choice is saved in `~/.local/state/alihypr/theme` and survives logout. `theme.py`:
+
+| Part | How it switches |
+|---|---|
+| waybar, rofi, swaync, swayosd, wlogout, hyprlock | relative symlink next to the config (`waybar/colors.css` -> `colors-dark.css`, `rofi/colors.rasi`, `swaync/colors.css`, `swayosd/colors.css`, `wlogout/theme.css`, `hypr/hyprlock-colors.conf`) that the main style imports; the links live only in `~/.config`, not in the repo |
+| Hyprland borders and shadows | `hyprland.lua` reads the state file on load; `theme.py` runs `hyprctl reload` |
+| GTK apps | `gsettings` `gtk-theme` (`adw-gtk3` / `adw-gtk3-dark`) and `color-scheme` |
+| kitty, Vim | follow the freedesktop colour scheme on their own (auto themes, `FocusGained`) |
+| Qt/KDE apps (Dolphin) | `plasma-apply-colorscheme BreezeDark`; going back to light restores the scheme you had (remembered in `~/.local/state/alihypr/kde-light-scheme`). This also changes Plasma's colours when you log into KDE. |
+| tmux | sets `@theme` on the running server and re-sources `tmux.conf` |
+| wallpaper | `wallpaper.sh` only uses images tagged for the theme (`*-light*` / `*-dark*`; untagged images are used in both) |
+
+At login, autostart runs `theme.py ensure` before waybar and swaync so the links match the
+saved theme; `install.py --apply` runs it too. To add a third theme, add
+`colors-<name>.*` files next to each link and a palette in `hyprland.lua`.
+
+### Light palette
 
 | Role | Colour | Used for |
 |---|---|---|
@@ -297,15 +328,27 @@ match the forest wallpaper:
 | warning / error | orange `#f57d26` / red `#f85552` | Caps Lock, low battery / failures |
 | info | blue `#3a94c5`, yellow `#dfa000`, purple `#df69ba` | workspace pill, brightness, clock |
 
-kitty and tmux also ship Everforest Dark for dark mode (kitty follows the system colour
-scheme; tmux toggles with `prefix + T`). wlogout icons are recoloured to `fg`/`bg0`.
+### Dark palette
+
+| Role | Colour | Used for |
+|---|---|---|
+| bg0 / bg1 / bg2 / bg3 | `#2d353b` / `#343f44` / `#3d484d` / `#475258` | surfaces, bar pills, cards |
+| text | `#d3c6aa` (dimmed `#9da9a0`) | labels, clock |
+| accent | aqua `#83c092` | focused border, selections, bar border, lock avatar |
+| accent 2 | green `#a7c080` | border gradient end |
+| warning / error | orange `#e69875` / red `#e67e80` | Caps Lock, low battery / failures |
+| info | blue `#7fbbb3`, yellow `#dbbc7f`, purple `#d699b6` | workspace pill, brightness, clock |
+
+tmux can still be toggled on its own with `prefix + T`. wlogout icons are recoloured per
+theme (`icons/*-dark.png` / `*-light.png` for light, `*-night-fg.png` / `*-night-bg.png`
+for dark).
 
 - Windows: 2 px gaps, 8 px rounding, aqua-to-green gradient border on focus, soft shadow.
 - Blur: on for waybar, rofi, swaync, swayosd and wlogout layers (`ignore_alpha = 0.2`).
 - Animations: spring-based window motion, popin open/close, sliding workspaces.
 - Fonts: JetBrainsMono Nerd Font (bar, rofi, lock), ComicShannsMono Nerd Font (kitty),
   Vazirmatn (GTK UI and Persian fallback), Noto for Latin.
-- Cursor: Bibata-Modern-Classic 24. GTK theme: adw-gtk3 light. Icons: Breeze.
+- Cursor: Bibata-Modern-Classic 24. GTK theme: adw-gtk3 / adw-gtk3-dark. Icons: Breeze.
 - Kitty picks `light-theme.auto.conf` / `dark-theme.auto.conf` from the system color scheme.
 - `waybar/style-mocha-dark.css` is a ready Catppuccin Mocha alternative; point waybar at it
   with `waybar -s ~/.config/waybar/style-mocha-dark.css`.

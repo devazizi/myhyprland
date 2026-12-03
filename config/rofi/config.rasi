@@ -1,4 +1,6 @@
-/* Rofi: Everforest Light, matches waybar */
+/* Rofi: Everforest Light or Dark, matches waybar.
+   Colours come from colors.rasi, a symlink that theme.py points at
+   colors-light.rasi or colors-dark.rasi. */
 configuration {
   modi: "drun,run,window";
   show-icons: true;
@@ -10,19 +12,9 @@ configuration {
   font: "JetBrainsMono Nerd Font 11";
 }
 
-* {
-  /* Everforest Light */
-  base:     #fdf6e3;
-  glass:    #fdf6e3cc;
-  mantle:   #efebd4;
-  surface0: #e6e2cc;
-  surface1: #bdc3af;
-  text:     #4f5b62;
-  subtext:  #829181;
-  mauve:    #35a77c;
-  blue:     #3a94c5;
-  red:      #f85552;
+@import "colors.rasi"
 
+* {
   background-color: transparent;
   text-color: @text;
   margin: 0;
@@ -34,7 +26,7 @@ window {
   width: 560px;
   background-color: @glass;
   border: 2px;
-  border-color: #35a77c55;
+  border-color: @border-soft;
   border-radius: 14px;
   padding: 14px;
 }
@@ -42,7 +34,7 @@ window {
 mainbox { spacing: 10px; children: [ inputbar, listview ]; }
 
 inputbar {
-  background-color: #efebd4cc;
+  background-color: @input-bg;
   border-radius: 10px;
   padding: 10px 14px;
   spacing: 10px;
@@ -54,7 +46,10 @@ entry  { placeholder: "Search..."; placeholder-color: @subtext; }
 listview { lines: 8; columns: 1; spacing: 4px; fixed-height: false; scrollbar: false; border: 0; }
 
 element { padding: 8px 12px; border-radius: 8px; spacing: 10px; }
-element normal.normal, element alternate.normal { background-color: transparent; }
+/* Set row colours explicitly: rofi's built-in theme otherwise supplies a dark
+   normal-foreground that is unreadable on the dark palette. */
+element normal.normal, element alternate.normal { background-color: transparent; text-color: @text; }
+element normal.active, element alternate.active { background-color: transparent; text-color: @mauve; }
 element selected.normal {
   background-color: @mauve;
   text-color: @base;

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Light theme
+Comment=Switch the desktop to Everforest Light
+Keywords=theme;dark;light;appearance;night;
+Icon=weather-clear
+Exec=sh -c "exec ~/.config/hypr/theme.py light"
+Terminal=false
+Categories=Settings;DesktopSettings;
+NoDisplay=false

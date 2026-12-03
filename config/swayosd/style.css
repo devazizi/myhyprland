@@ -1,12 +1,15 @@
-/* swayosd: Everforest Light pill popup for volume / brightness */
+/* swayosd: Everforest pill popup for volume / brightness.
+   colors.css is a symlink to colors-light.css or colors-dark.css (theme.py). */
+@import url("colors.css");
+
 window#osd {
   border-radius: 999px;
-  border: 1px solid rgba(53, 167, 124, 0.35);
-  background: rgba(253, 246, 227, 0.85);
+  border: 1px solid @osd_border;
+  background: @osd_bg;
   padding: 12px 20px;
 }
 window#osd #container { margin: 4px; }
-window#osd image, window#osd label { color: #4f5b62; }
+window#osd image, window#osd label { color: @osd_fg; }
 window#osd progressbar, window#osd segmentedprogress { min-height: 8px; border-radius: 999px; background: transparent; border: none; }
-window#osd trough, window#osd segment { min-height: inherit; border-radius: inherit; border: none; background: rgba(189, 195, 175, 0.5); }
-window#osd progress, window#osd segment.active { min-height: inherit; border-radius: inherit; border: none; background: #35a77c; }
+window#osd trough, window#osd segment { min-height: inherit; border-radius: inherit; border: none; background: @osd_trough; }
+window#osd progress, window#osd segment.active { min-height: inherit; border-radius: inherit; border: none; background: @osd_accent; }

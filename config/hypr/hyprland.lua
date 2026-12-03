@@ -35,6 +35,7 @@ local terminal = "kitty"
 local fileManager = "dolphin"
 local menu = "rofi -show drun"
 local wallpaperScript = os.getenv("HOME") .. "/.config/hypr/wallpaper.sh"
+local themeScript = os.getenv("HOME") .. "/.config/hypr/theme.py"
 
 
 -------------------
@@ -54,8 +55,10 @@ local wallpaperScript = os.getenv("HOME") .. "/.config/hypr/wallpaper.sh"
 
 hl.on("hyprland.start", function ()
   hl.exec_cmd("systemctl --user start hyprpolkitagent")
-  hl.exec_cmd("waybar")
-  hl.exec_cmd("swaync")
+  -- Point the colour links at the saved light/dark theme before the bar and
+  -- notification daemon read their styles (fast, no reloads).
+  hl.exec_cmd(themeScript .. " ensure; waybar")
+  hl.exec_cmd(themeScript .. " ensure; swaync")
   hl.exec_cmd("nm-applet --indicator")  -- Wi-Fi/VPN tray icon
   hl.exec_cmd("command -v blueman-applet >/dev/null && blueman-applet")  -- Bluetooth tray + pairing prompts
   -- Clipboard history (cliphist) for text and images, and keep the clipboard
@@ -109,6 +112,35 @@ hl.env("HYPRCURSOR_THEME", "Bibata-Modern-Classic")
 ---- LOOK AND FEEL ----
 -----------------------
 
+-- Light/dark theme: theme.py writes "light" or "dark" to this file and
+-- runs `hyprctl reload`, which re-evaluates this config.
+local themeFile = os.getenv("HOME") .. "/.local/state/alihypr/theme"
+local function currentTheme()
+    local f = io.open(themeFile, "r")
+    if not f then return "light" end
+    local t = f:read("l")
+    f:close()
+    return (t == "dark") and "dark" or "light"
+end
+
+local palettes = {
+    -- Everforest Light: aqua -> green border, soft warm shadow
+    light = {
+        border_active   = { "rgba(35a77cee)", "rgba(8da101ee)" },
+        border_inactive = "rgba(bdc3af66)",
+        shadow          = 0x2a4f5b62,
+        shadow_inactive = 0x124f5b62,
+    },
+    -- Everforest Dark: brighter aqua -> green border, deeper shadow
+    dark = {
+        border_active   = { "rgba(83c092ee)", "rgba(a7c080ee)" },
+        border_inactive = "rgba(4f585e99)",
+        shadow          = 0x66000000,
+        shadow_inactive = 0x33000000,
+    },
+}
+local theme = palettes[currentTheme()]
+
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 hl.config({
     general = {
@@ -119,8 +151,8 @@ hl.config({
 
         col = {
             -- Everforest aqua -> green gradient on the focused window
-            active_border   = { colors = {"rgba(35a77cee)", "rgba(8da101ee)"}, angle = 45 },
-            inactive_border = "rgba(bdc3af66)",
+            active_border   = { colors = theme.border_active, angle = 45 },
+            inactive_border = theme.border_inactive,
         },
 
         -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
@@ -140,14 +172,14 @@ hl.config({
         active_opacity   = 1.0,
         inactive_opacity = 1.0,
 
-        -- Soft, light-theme friendly shadow (0xAARRGGBB)
+        -- Soft shadow, per theme (0xAARRGGBB)
         shadow = {
             enabled        = true,
             range          = 18,
             render_power   = 3,
             offset         = "0 4",
-            color          = 0x2a4f5b62,
-            color_inactive = 0x124f5b62,
+            color          = theme.shadow,
+            color_inactive = theme.shadow_inactive,
         },
 
         -- Frosted glass for translucent bars, menus and popups
@@ -357,6 +389,7 @@ hl.bind("ALT + TAB",                  hl.dsp.window.bring_to_top())
 -- Launchers
 local hyprDir = os.getenv("HOME") .. "/.config/hypr/"
 hl.bind(mainMod .. " + TAB",    hl.dsp.exec_cmd(hyprDir .. "overview.sh"))         -- all windows, by workspace
+hl.bind(mainMod .. " + T",      hl.dsp.exec_cmd(themeScript .. " menu"))           -- light/dark theme picker
 hl.bind(mainMod .. " + period", hl.dsp.exec_cmd("rofi -show emoji -modi emoji"))    -- emoji picker
 hl.bind(mainMod .. " + equal",  hl.dsp.exec_cmd("rofi -show calc -modi calc -no-show-match -no-sort"))
 hl.bind(mainMod .. " + N",      hl.dsp.exec_cmd(hyprDir .. "nightlight.sh toggle"))  -- night light
