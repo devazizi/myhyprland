@@ -362,9 +362,9 @@ hl.bind(mainMod .. " + equal",  hl.dsp.exec_cmd("rofi -show calc -modi calc -no-
 hl.bind(mainMod .. " + N",      hl.dsp.exec_cmd(hyprDir .. "nightlight.sh toggle"))  -- night light
 hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd("~/.config/waybar/power-menu.sh"))
 
--- Five workspaces only: mainMod + [1-5] switches,
--- mainMod + SHIFT + [1-5] moves the active window there.
-local workspaceCount = 5
+-- Eight workspaces: mainMod + [1-8] switches,
+-- mainMod + SHIFT + [1-8] moves the active window there.
+local workspaceCount = 8
 for i = 1, workspaceCount do
     hl.bind(mainMod .. " + " .. i,             hl.dsp.focus({ workspace = i }))
     hl.bind(mainMod .. " + SHIFT + " .. i,     hl.dsp.window.move({ workspace = i }))
