@@ -230,7 +230,7 @@ All in `config/hypr/` unless noted, all `set -euo pipefail` bash.
 for the popup).
 
 - **Bar pill** (`custom/jalali`, next to the clock): today's Jalali date in Persian,
-  e.g. `۱۴ آذر`. Red on Fridays and fixed holidays. Hover: full date in both calendars.
+  e.g. `۱۴ آذر ۱۴۰۵`. Red on Fridays and fixed holidays. Hover: full date in both calendars.
   Right click toggles short / long (`شنبه ۱۴ آذر ۱۴۰۵`); the choice is saved in
   `~/.local/state/alihypr/calendar-format`.
 - **Popup** (left click; click again or `Esc` to close): Jalali month grid laid out

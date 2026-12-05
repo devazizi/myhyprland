@@ -138,8 +138,8 @@ def jalali_long(g: date) -> str:
 
 
 def jalali_short(g: date) -> str:
-    _, jm, jd = to_jalali(g)
-    return f"{fa(jd)} {MONTHS_FA[jm - 1]}"
+    jy, jm, jd = to_jalali(g)
+    return f"{fa(jd)} {MONTHS_FA[jm - 1]} {fa(jy)}"
 
 
 def holiday(g: date) -> str | None:
