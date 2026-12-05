@@ -86,54 +86,99 @@ def battery() -> tuple[int, bool] | None:
     return (now * 100 // full, charging) if full else None
 
 
+def uptime() -> str:
+    try:
+        secs = int(float(Path("/proc/uptime").read_text().split()[0]))
+    except (OSError, ValueError):
+        return ""
+    d, rem = divmod(secs, 86400)
+    h, m = divmod(rem // 60, 60)
+    return "up " + (f"{d}d {h}h" if d else f"{h}h {m}m" if h else f"{m}m")
+
+
 def css(c: dict[str, str]) -> str:
+    accent, accent2 = c["mauve"], c["green"]
     return f"""
     window.qs {{ background: transparent; }}
+    @keyframes qs-pop {{
+      from {{ opacity: 0; transform: translateY(-10px) scale(0.97); }}
+      to   {{ opacity: 1; transform: none; }}
+    }}
     .card {{
-      background: {c['base']}; color: {c['text']};
-      border: 1px solid alpha({c['mauve']}, 0.30); border-radius: 24px;
-      padding: 14px; font-family: "Noto Sans", "Vazirmatn", sans-serif; font-size: 13px;
+      background-color: {c['base']};
+      background-image: linear-gradient(160deg, alpha({accent}, 0.10), transparent 40%);
+      color: {c['text']};
+      border-radius: 26px; padding: 16px;
+      box-shadow: 0 18px 44px alpha(black, 0.35), 0 0 0 1px alpha({accent}, 0.22);
+      margin: 6px 18px 30px 18px;   /* room for the shadow */
+      font-family: "Noto Sans", "Vazirmatn", sans-serif; font-size: 13px;
+      animation: qs-pop 220ms cubic-bezier(0.05, 0.7, 0.1, 1);
     }}
     .icon {{ font-family: "JetBrainsMono Nerd Font"; font-size: 17px; }}
     .muted {{ color: {c['overlay0']}; }}
     .small {{ font-size: 11px; }}
     .title {{ font-weight: 700; }}
-    button {{ background: none; border: none; box-shadow: none; outline: none; color: {c['text']}; padding: 0; min-height: 0; min-width: 0; }}
+    button {{ background: none; border: none; box-shadow: none; outline: none; color: {c['text']};
+              padding: 0; min-height: 0; min-width: 0; transition: all 180ms ease; }}
+
+    /* header */
+    .avatar {{ min-width: 40px; min-height: 40px; border-radius: 999px;
+               background-image: linear-gradient(135deg, {accent}, {accent2});
+               color: {c['base']}; font-size: 18px; font-weight: 800; }}
+    .who {{ font-size: 14px; font-weight: 700; }}
+    .meta {{ font-size: 11px; color: {c['overlay0']}; }}
+    .meta .icon {{ font-size: 12px; }}
     button.round {{ min-width: 36px; min-height: 36px; border-radius: 999px; background: {c['surface0']}; }}
     button.round:hover {{ background: {c['surface1']}; }}
-    .batt {{ background: {c['surface0']}; border-radius: 999px; padding: 0 12px; min-height: 36px; }}
-    /* sliders */
-    .slider-row {{ min-height: 40px; }}
+    button.round.danger:hover {{ background: {c['red']}; color: {c['base']}; }}
+
+    /* slider section */
+    .section {{ background: alpha({c['surface0']}, 0.65); border-radius: 20px; padding: 6px 8px; }}
+    .slider-row {{ min-height: 42px; }}
     button.slider-icon {{ min-width: 36px; min-height: 36px; border-radius: 999px; }}
-    button.slider-icon:hover, button.arrow:hover {{ background: {c['surface0']}; }}
-    button.arrow {{ min-width: 32px; min-height: 32px; border-radius: 999px; }}
-    scale {{ padding: 0 6px; }}
-    scale trough {{ min-height: 6px; border-radius: 999px; background: {c['surface1']}; }}
-    scale highlight {{ border-radius: 999px; background: {c['mauve']}; }}
-    scale slider {{ min-width: 18px; min-height: 18px; margin: -7px; border-radius: 999px;
-                    background: {c['base']}; border: 2px solid {c['mauve']}; box-shadow: none; }}
+    button.slider-icon:hover, button.arrow:hover {{ background: {c['surface1']}; }}
+    button.arrow {{ min-width: 30px; min-height: 30px; border-radius: 999px; }}
+    .pct {{ min-width: 40px; font-size: 11px; font-weight: 700; color: {c['subtext']}; }}
+    scale {{ padding: 0 8px; }}
+    scale trough {{ min-height: 8px; border-radius: 999px; background: alpha({c['overlay0']}, 0.28); }}
+    scale highlight {{ border-radius: 999px; background-image: linear-gradient(90deg, {accent}, {accent2}); }}
+    scale slider {{ min-width: 20px; min-height: 20px; margin: -7px; border-radius: 999px;
+                    background: {c['base']}; border: 3px solid {accent};
+                    box-shadow: 0 2px 6px alpha(black, 0.25); transition: all 120ms ease; }}
+    scale slider:hover {{ min-width: 22px; min-height: 22px; margin: -8px; }}
+
     /* toggle tiles */
-    .tile {{ border-radius: 999px; background: {c['surface0']}; min-height: 50px; }}
-    .tile button.main {{ border-radius: 999px; padding: 0 6px 0 14px; }}
+    .tile {{ border-radius: 20px; background: {c['surface0']}; min-height: 58px;
+             box-shadow: inset 0 0 0 1px alpha({c['overlay0']}, 0.15); transition: all 200ms ease; }}
+    .tile button.main {{ border-radius: 20px; padding: 0 6px 0 8px; }}
     .tile button.main:hover, .tile button.tarrow:hover {{ background: alpha({c['text']}, 0.06); }}
-    .tile button.tarrow {{ border-radius: 999px; min-width: 38px; margin: 6px 6px 6px 0; }}
-    .tile.on {{ background: {c['mauve']}; }}
+    .tile button.tarrow {{ border-radius: 999px; min-width: 32px; min-height: 32px; margin: 0 8px 0 0; }}
+    .badge {{ min-width: 36px; min-height: 36px; border-radius: 999px; background: alpha({c['overlay0']}, 0.18); }}
+    .tile.on {{ background-image: linear-gradient(135deg, {accent}, mix({accent}, {accent2}, 0.55));
+                box-shadow: 0 4px 14px alpha({accent}, 0.30); }}
+    .tile.on .badge {{ background: alpha({c['base']}, 0.22); }}
     .tile.on button, .tile.on label {{ color: {c['base']}; }}
-    .tile.on button.main:hover, .tile.on button.tarrow:hover {{ background: alpha({c['base']}, 0.15); }}
+    .tile.on button.main:hover, .tile.on button.tarrow:hover {{ background: alpha({c['base']}, 0.14); }}
     .tile .sub {{ font-size: 11px; }}
     .tile.on .sub {{ color: alpha({c['base']}, 0.85); }}
     .tile:not(.on) .sub {{ color: {c['overlay0']}; }}
+
     /* sub pages */
-    .page-title {{ font-size: 15px; font-weight: 700; }}
-    button.row {{ border-radius: 12px; padding: 8px 10px; }}
+    .page-title {{ font-size: 16px; font-weight: 800; }}
+    button.row {{ border-radius: 14px; padding: 7px 10px 7px 7px; }}
     button.row:hover {{ background: {c['surface0']}; }}
-    button.row.active label {{ color: {c['mauve']}; font-weight: 700; }}
-    button.link {{ border-radius: 12px; padding: 8px 10px; color: {c['mauve']}; font-weight: 700; }}
-    button.link:hover {{ background: {c['surface0']}; }}
-    .sep {{ background: alpha({c['overlay0']}, 0.25); min-height: 1px; margin: 6px 0; }}
-    switch {{ border-radius: 999px; background: {c['surface1']}; border: none; }}
-    switch:checked {{ background: {c['mauve']}; }}
-    switch slider {{ border-radius: 999px; background: {c['base']}; border: none; box-shadow: none; }}
+    button.row.active {{ background: alpha({accent}, 0.13); }}
+    button.row.active label {{ color: {accent}; font-weight: 700; }}
+    .rowbadge {{ min-width: 32px; min-height: 32px; border-radius: 999px; background: {c['surface0']}; }}
+    button.row.active .rowbadge {{ background: {accent}; }}
+    button.row.active .rowbadge {{ color: {c['base']}; }}
+    button.act {{ border-radius: 14px; padding: 9px 12px; color: {accent}; font-weight: 700; }}
+    button.act:hover {{ background: alpha({accent}, 0.10); }}
+    .sep {{ background: alpha({c['overlay0']}, 0.22); min-height: 1px; margin: 6px 0; }}
+    switch {{ border-radius: 999px; background: alpha({c['overlay0']}, 0.35); border: none; min-height: 26px; }}
+    switch:checked {{ background-image: linear-gradient(90deg, {accent}, {accent2}); }}
+    switch slider {{ border-radius: 999px; background: {c['base']}; border: none;
+                     box-shadow: 0 1px 4px alpha(black, 0.3); min-width: 22px; min-height: 22px; }}
     .status {{ font-size: 11px; color: {c['overlay0']}; }}
     """
 
@@ -164,7 +209,9 @@ def main() -> int:
         def __init__(self, glyph: str, title: str, on_toggle, on_arrow=None) -> None:
             super().__init__(css_classes=["tile"], hexpand=True)
             inner = Gtk.Box(spacing=10)
-            self.icon = icon(glyph)
+            # The icon label is the circular badge itself (centred, fixed size).
+            self.icon = icon(glyph, "badge")
+            self.icon.set_valign(Gtk.Align.CENTER)
             inner.append(self.icon)
             texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
             texts.append(label(title, "title", ellipsize=Pango.EllipsizeMode.END, max_width_chars=16))
@@ -265,8 +312,9 @@ def main() -> int:
             # Under the cursor, kept inside the monitor; just below the bar.
             cx = self.cursor_x() - mon_x
             left = max(8, min(cx - CARD_WIDTH // 2, mon_w - CARD_WIDTH - 8))
-            self.card.set_margin_start(left)
-            self.card.set_margin_top(50)
+            # The card's CSS margin (18 px sides, 6 px top) leaves room for its shadow.
+            self.card.set_margin_start(max(0, left - 18))
+            self.card.set_margin_top(44)
             overlay.add_overlay(self.card)
             win.set_child(overlay)
 
@@ -332,26 +380,32 @@ def main() -> int:
             page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
 
             top = Gtk.Box(spacing=8)
-            batt = Gtk.Box(spacing=6, css_classes=["batt"], valign=Gtk.Align.CENTER)
+            user = os.environ.get("USER", "user")
+            top.append(Gtk.Label(label=user[:1].upper(), css_classes=["avatar"], valign=Gtk.Align.CENTER))
+            who = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER, hexpand=True)
+            who.append(label(user, "who"))
+            self.batt_box = Gtk.Box(spacing=4, css_classes=["meta"])
             self.batt_icon = icon("")
             self.batt_label = label("")
-            batt.append(self.batt_icon)
-            batt.append(self.batt_label)
-            top.append(batt)
-            top.append(Gtk.Box(hexpand=True))
+            self.batt_box.append(self.batt_icon)
+            self.batt_box.append(self.batt_label)
+            who.append(self.batt_box)
+            top.append(who)
             for glyph, tip, action in (
                 (I["camera"], "Screenshot (area)", lambda: self.launch(f"sleep 0.4; {HYPR_DIR}/screenshot.sh area")),
                 (I["cog"], "Settings", lambda: self.launch("systemsettings")),
                 (I["lock"], "Lock", lambda: self.launch("pidof hyprlock || hyprlock")),
                 (I["power"], "Power off / log out", lambda: self.launch(f"{WAYBAR_DIR}/power-menu.sh")),
             ):
-                b = Gtk.Button(child=icon(glyph), css_classes=["round"], tooltip_text=tip)
+                b = Gtk.Button(child=icon(glyph), tooltip_text=tip,
+                               css_classes=["round"] + (["danger"] if glyph == I["power"] else []))
                 b.connect("clicked", lambda _b, a=action: a())
                 top.append(b)
             page.append(top)
 
-            # Volume: icon toggles mute, arrow opens the output list.
-            row = Gtk.Box(spacing=4, css_classes=["slider-row"])
+            # Sliders share one soft section. Volume: icon mutes, arrow = output list.
+            section = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, css_classes=["section"])
+            row = Gtk.Box(spacing=2, css_classes=["slider-row"])
             self.vol_btn = Gtk.Button(child=icon(I["vol"][2]), css_classes=["slider-icon"], tooltip_text="Mute")
             self.vol_btn.connect("clicked", lambda _b: self.sh(
                 ["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"], lambda *_: self.refresh()))
@@ -361,22 +415,27 @@ def main() -> int:
             self.vol.connect("value-changed", lambda s: self.slider_changed("vol", s.get_value()))
             arrow = Gtk.Button(child=icon(I["next"]), css_classes=["arrow"], tooltip_text="Output device")
             arrow.connect("clicked", lambda _b: self.open_page("audio"))
+            self.vol_pct = label("", "pct", xalign=1)
             row.append(self.vol_btn)
             row.append(self.vol)
+            row.append(self.vol_pct)
             row.append(arrow)
-            page.append(row)
+            section.append(row)
 
-            row = Gtk.Box(spacing=4, css_classes=["slider-row"])
+            row = Gtk.Box(spacing=2, css_classes=["slider-row"])
             row.append(Gtk.Button(child=icon(I["bright"]), css_classes=["slider-icon"], can_target=False))
             self.bright = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 1, 100, 1)
             self.bright.set_hexpand(True)
             self.bright.set_draw_value(False)
             self.bright.connect("value-changed", lambda s: self.slider_changed("bright", s.get_value()))
+            self.bright_pct = label("", "pct", xalign=1)
             row.append(self.bright)
-            row.append(Gtk.Box(width_request=32))  # line up with the volume row
-            page.append(row)
+            row.append(self.bright_pct)
+            row.append(Gtk.Box(width_request=30))  # line up with the volume row
+            section.append(row)
+            page.append(section)
 
-            grid = Gtk.Grid(column_spacing=8, row_spacing=8, column_homogeneous=True)
+            grid = Gtk.Grid(column_spacing=10, row_spacing=10, column_homogeneous=True)
             self.t_wifi = Tile(I["wifi"][3], "Wi-Fi", self.toggle_wifi, lambda: self.open_page("wifi"))
             self.t_bt = Tile(I["bt"], "Bluetooth", self.toggle_bt, lambda: self.open_page("bt"))
             self.t_power = Tile(I["power_mode"], "Power Mode", self.cycle_power)
@@ -397,6 +456,7 @@ def main() -> int:
         def slider_changed(self, name: str, value: float) -> None:
             if self.updating:
                 return
+            (self.vol_pct if name == "vol" else self.bright_pct).set_text(f"{int(value)}%")
             self.touched[name] = time.monotonic()
             if name in self.pending:
                 GLib.source_remove(self.pending[name])
@@ -417,6 +477,7 @@ def main() -> int:
                 return   # the user is dragging it
             self.updating = True
             widget.set_value(value)
+            (self.vol_pct if name == "vol" else self.bright_pct).set_text(f"{int(value)}%")
             self.updating = False
 
         @staticmethod
@@ -431,9 +492,10 @@ def main() -> int:
             if b:
                 pct, charging = b
                 self.batt_icon.set_text(I["bat_charge"] if charging else I["bat"][min(pct // 10, 9)])
-                self.batt_label.set_text(f"{pct}%")
+                self.batt_label.set_text(f"{pct}%  ·  {uptime()}")
             else:
-                self.batt_icon.get_parent().set_visible(False)
+                self.batt_icon.set_visible(False)
+                self.batt_label.set_text(uptime())
 
             def vol(ok, out):
                 m = re.search(r"Volume:\s*([\d.]+)", out)
@@ -581,8 +643,10 @@ def main() -> int:
 
         def row(self, glyph: str, text: str, detail: str = "", active: bool = False, cb=None) -> Gtk.Button:
             inner = Gtk.Box(spacing=10)
-            inner.append(icon(glyph))
-            inner.append(label(text, hexpand=True, ellipsize=Pango.EllipsizeMode.END))
+            badge = icon(glyph, "rowbadge")
+            badge.set_valign(Gtk.Align.CENTER)
+            inner.append(badge)
+            inner.append(label(text, hexpand=True, ellipsize=Pango.EllipsizeMode.END, valign=Gtk.Align.CENTER))
             if detail:
                 inner.append(label(detail, "small", "muted"))
             if active:
@@ -593,7 +657,7 @@ def main() -> int:
             return b
 
         def link(self, text: str, cb) -> Gtk.Button:
-            b = Gtk.Button(label=text, css_classes=["link"], halign=Gtk.Align.FILL)
+            b = Gtk.Button(label=text, css_classes=["act"], halign=Gtk.Align.FILL)
             b.get_child().set_xalign(0)
             b.connect("clicked", lambda _b: cb())
             return b
@@ -626,6 +690,8 @@ def main() -> int:
             saved_cmd = "nmcli -t -f NAME,TYPE connection show"
 
             def done(ok, out):
+                radio, _, out = out.partition("\n")
+                self.state["wifi"] = radio.strip() == "enabled"
                 nets, saved, seen = [], set(), set()
                 section = "nets"
                 for line in out.splitlines():
@@ -656,7 +722,7 @@ def main() -> int:
                     self.wifi_list.append(self.row(
                         I["wifi"][min(sig // 25, 3)], ssid, detail, active,
                         lambda s=ssid, sec=secure, known=ssid in saved, act=active: self.connect_wifi(s, sec, known, act)))
-            self.sh(["sh", "-c", f"{fmt}; echo --saved--; {saved_cmd}"], done)
+            self.sh(["sh", "-c", f"nmcli -t radio wifi; {fmt}; echo --saved--; {saved_cmd}"], done)
 
         def connect_wifi(self, ssid: str, secure: bool, known: bool, active: bool) -> None:
             if active:
@@ -697,10 +763,13 @@ def main() -> int:
                 self.updating = False
 
         def load_bt_devices(self) -> None:
-            script = ('for d in $(bluetoothctl devices Paired | cut -d" " -f2); do '
+            script = ('bluetoothctl show | grep -q "Powered: yes" && echo on || echo off; '
+                      'for d in $(bluetoothctl devices Paired | cut -d" " -f2); do '
                       'echo "@@ $d"; bluetoothctl info "$d"; done')
 
             def done(ok, out):
+                power, _, out = out.partition("\n")
+                self.state["bt"] = power.strip() == "on"
                 devices = []
                 for block in out.split("@@ ")[1:]:
                     mac = block.split("\n", 1)[0].strip()
