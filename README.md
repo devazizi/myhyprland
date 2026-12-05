@@ -235,14 +235,17 @@ for the popup).
   suspend). Red on Fridays and fixed holidays. Hover: full date in both calendars plus
   the time. Right click toggles the date between short and long
   (`شنبه ۱۴ آذر ۱۴۰۵`); the choice is saved in `~/.local/state/alihypr/calendar-format`.
-- **Popup** (left click; click again or `Esc` to close): Jalali month grid laid out
-  right to left (Saturday on the right) with Persian numerals and the Gregorian day
-  under each date, Fridays and fixed official holidays in red, today highlighted.
-  Click a day to show it in both calendars (and the holiday name) in the footer.
-  Navigate with the arrow buttons, mouse wheel, `Left`/`Right` or `PageUp`/`PageDown`;
-  `Home` or `امروز` jumps back to today. Colours come from `waybar/colors-<theme>.css`,
-  so it follows the light/dark switch. Layer namespace `alihypr-calendar` gets blur and
-  a pop-in animation from `hyprland.lua`.
+- **Popup** (left click; close with a click outside, a second click on the pill, or
+  `Esc` once it has been clicked): Jalali month grid laid out right to left (Saturday
+  on the right) with Persian numerals and the Gregorian day under each date, Fridays
+  and fixed official holidays in red, today in the accent gradient. Days of the
+  neighbouring months fill the grid faded; clicking one moves to that month. The footer
+  card shows the selected day in both calendars, how far it is from today
+  (`امروز`, `فردا`, `۳ روز دیگر`) and the holiday name. Navigate with the arrow buttons,
+  mouse wheel, `Left`/`Right` or `PageUp`/`PageDown`; `Home` or `امروز` jumps back to
+  today. Same look as Quick Settings (gradient accent, shadow, pop-in), placed under
+  the cursor; colours come from `waybar/colors-<theme>.css`, so it follows the
+  light/dark switch.
 - **Conversion:** the jalaali-js algorithm. `calendar.py test` checks known dates and a
   day-by-day round trip for 1300-1500; it was also compared with ICU's Persian calendar
   for every day from 1950 to 2100 (no differences).

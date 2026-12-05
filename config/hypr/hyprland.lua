@@ -506,7 +506,8 @@ for _, l in ipairs(glassLayers) do
     hl.layer_rule({ name = l.name, match = { namespace = l.ns }, blur = true, ignore_alpha = 0.2 })
 end
 hl.layer_rule({ name = "anim-logout", match = { namespace = "^(logout_dialog)$" }, animation = "fade" })
-hl.layer_rule({ name = "anim-calendar", match = { namespace = "^(alihypr-calendar)$" }, animation = "popin 90%" })
+-- The calendar layer covers the screen (click-outside backdrop); the card animates itself in CSS.
+hl.layer_rule({ name = "anim-calendar", match = { namespace = "^(alihypr-calendar)$" }, animation = "fade" })
 
 -- Hyprland-run windowrule
 hl.window_rule({

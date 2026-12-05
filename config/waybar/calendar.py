@@ -251,47 +251,68 @@ def theme_colors() -> dict[str, str]:
 
 
 def popup_css(c: dict[str, str]) -> str:
+    """Same design language as quicksettings.py: gradient accent, soft shadow."""
+    accent, accent2 = c["mauve"], c["green"]
     return f"""
     window.cal {{ background: transparent; }}
+    @keyframes cal-pop {{
+      from {{ opacity: 0; transform: translateY(-10px) scale(0.97); }}
+      to   {{ opacity: 1; transform: none; }}
+    }}
     .card {{
-      background: {c['base']};  /* opaque: the calendar must stay readable over busy windows */
-      border: 1px solid alpha({c['mauve']}, 0.35);
-      border-radius: 18px;
-      padding: 16px 16px 12px 16px;
-      font-family: "Vazirmatn", "JetBrainsMono Nerd Font", sans-serif;
+      background-color: {c['base']};  /* opaque: readable over busy windows */
+      background-image: linear-gradient(160deg, alpha({accent}, 0.10), transparent 40%);
       color: {c['text']};
+      border-radius: 26px; padding: 18px 16px 14px 16px;
+      box-shadow: 0 18px 44px alpha(black, 0.35), 0 0 0 1px alpha({accent}, 0.22);
+      margin: 6px 18px 30px 18px;   /* room for the shadow */
+      font-family: "Vazirmatn", "JetBrainsMono Nerd Font", sans-serif;
+      animation: cal-pop 220ms cubic-bezier(0.05, 0.7, 0.1, 1);
     }}
-    .title {{ font-size: 19px; font-weight: 700; color: {c['text']}; }}
+    button {{ background: none; border: none; box-shadow: none; outline: none; padding: 0;
+              min-height: 0; min-width: 0; color: {c['text']}; transition: all 160ms ease; }}
+    .title {{ font-size: 21px; font-weight: 800; color: {c['text']}; }}
     .subtitle {{ font-size: 11px; color: {c['overlay0']}; font-family: "JetBrainsMono Nerd Font"; }}
-    button.nav {{
-      min-width: 32px; min-height: 32px; padding: 0; border-radius: 10px;
-      background: {c['surface0']}; color: {c['text']}; border: none; box-shadow: none;
-      font-family: "JetBrainsMono Nerd Font"; font-size: 14px;
-    }}
+    button.nav {{ min-width: 34px; min-height: 34px; border-radius: 999px; background: {c['surface0']};
+                  font-family: "JetBrainsMono Nerd Font"; font-size: 15px; }}
     button.nav:hover {{ background: {c['surface1']}; }}
-    button.today-btn {{
-      padding: 2px 12px; border-radius: 10px; border: none; box-shadow: none;
-      background: alpha({c['mauve']}, 0.15); color: {c['mauve']}; font-weight: 700;
-    }}
-    button.today-btn:hover {{ background: alpha({c['mauve']}, 0.28); }}
-    .wd {{ font-size: 12px; font-weight: 700; color: {c['overlay0']}; }}
+    button.today-btn {{ padding: 4px 14px; border-radius: 999px; color: {c['base']}; font-weight: 800;
+                        background-image: linear-gradient(135deg, {accent}, mix({accent}, {accent2}, 0.55));
+                        box-shadow: 0 3px 10px alpha({accent}, 0.30); }}
+    button.today-btn:hover {{ box-shadow: 0 4px 14px alpha({accent}, 0.45); }}
+    .weekbar {{ background: alpha({c['surface0']}, 0.75); border-radius: 14px; padding: 6px 0; margin: 10px 0 4px 0; }}
+    .wd {{ font-size: 12px; font-weight: 800; color: {c['overlay0']}; }}
     .wd.fri {{ color: {c['red']}; }}
-    button.day {{
-      min-width: 46px; min-height: 46px; padding: 0; border-radius: 12px;
-      background: transparent; border: none; box-shadow: none; color: {c['text']};
-    }}
+    button.day {{ min-width: 46px; min-height: 48px; border-radius: 16px; }}
     button.day:hover {{ background: {c['surface0']}; }}
-    button.day .num {{ font-size: 16px; font-weight: 600; }}
+    button.day .num {{ font-size: 16px; font-weight: 700; }}
     button.day .greg {{ font-size: 9px; color: {c['overlay0']}; font-family: "JetBrainsMono Nerd Font"; }}
     button.day.off .num {{ color: {c['red']}; }}
-    button.day.selected {{ background: {c['surface0']}; box-shadow: inset 0 0 0 1px alpha({c['mauve']}, 0.6); }}
-    button.day.today {{ background: {c['mauve']}; }}
+    button.day.other .num, button.day.other .greg {{ color: alpha({c['overlay0']}, 0.55); }}
+    button.day.other.off .num {{ color: alpha({c['red']}, 0.45); }}
+    button.day.selected {{ box-shadow: inset 0 0 0 2px alpha({accent}, 0.75); }}
+    button.day.today {{ background-image: linear-gradient(135deg, {accent}, mix({accent}, {accent2}, 0.55));
+                        box-shadow: 0 4px 14px alpha({accent}, 0.40); }}
     button.day.today .num, button.day.today .greg {{ color: {c['base']}; }}
-    .sep {{ background: alpha({c['overlay0']}, 0.25); min-height: 1px; margin: 8px 2px; }}
-    .foot-fa {{ font-size: 13px; font-weight: 600; }}
+    .foot {{ background: alpha({c['surface0']}, 0.75); border-radius: 18px; padding: 10px 14px; margin-top: 8px; }}
+    .foot-fa {{ font-size: 14px; font-weight: 800; }}
     .foot-en {{ font-size: 11px; color: {c['subtext']}; font-family: "JetBrainsMono Nerd Font"; }}
-    .foot-holiday {{ font-size: 12px; color: {c['red']}; font-weight: 600; }}
+    .rel {{ font-size: 11px; font-weight: 800; color: {accent}; background: alpha({accent}, 0.14);
+            border-radius: 999px; padding: 2px 10px; }}
+    .foot-holiday {{ font-size: 11px; font-weight: 800; color: {c['base']}; background: {c['red']};
+                     border-radius: 999px; padding: 2px 10px; }}
     """
+
+
+def relative_day(g: date) -> str:
+    n = (g - date.today()).days
+    if n == 0:
+        return "امروز"
+    if n == 1:
+        return "فردا"
+    if n == -1:
+        return "دیروز"
+    return f"{fa(abs(n))} روز {'دیگر' if n > 0 else 'پیش'}"
 
 
 def popup() -> None:
@@ -304,8 +325,32 @@ def popup() -> None:
     gi.require_version("Gtk", "4.0")
     gi.require_version("Gdk", "4.0")
     gi.require_version("Gtk4LayerShell", "1.0")
-    from gi.repository import Gdk, Gio, Gtk
+    from gi.repository import Gdk, Gio, GLib, Gtk
     from gi.repository import Gtk4LayerShell as Layer
+
+    card_width = 420
+
+    def focused_monitor(win) -> tuple[int, int]:
+        """Put win on Hyprland's focused monitor; return its x offset and width.
+        (Same approach as quicksettings.py.)"""
+        try:
+            mons = json.loads(GLib.spawn_command_line_sync("hyprctl monitors -j")[1].decode())
+            focused = next(m for m in mons if m.get("focused"))
+        except Exception:
+            return 0, 1920
+        monitors = Gdk.Display.get_default().get_monitors()
+        for i in range(monitors.get_n_items()):
+            m = monitors.get_item(i)
+            if m.get_connector() == focused["name"]:
+                Layer.set_monitor(win, m)
+                return focused["x"], m.get_geometry().width
+        return focused["x"], focused["width"]
+
+    def cursor_x() -> int:
+        try:
+            return int(float(GLib.spawn_command_line_sync("hyprctl cursorpos")[1].decode().split(",")[0]))
+        except Exception:
+            return 10_000
 
     class CalendarPopup(Gtk.Application):
         def __init__(self) -> None:
@@ -325,28 +370,46 @@ def popup() -> None:
             Gtk.StyleContext.add_provider_for_display(
                 Gdk.Display.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
+            # Full-screen transparent layer: a press outside the card closes it.
             win = Gtk.Window(application=self, css_classes=["cal"])
             Layer.init_for_window(win)
             Layer.set_namespace(win, "alihypr-calendar")
             Layer.set_layer(win, Layer.Layer.OVERLAY)
-            Layer.set_anchor(win, Layer.Edge.TOP, True)
-            Layer.set_anchor(win, Layer.Edge.RIGHT, True)
-            Layer.set_margin(win, Layer.Edge.TOP, 52)
-            Layer.set_margin(win, Layer.Edge.RIGHT, 96)
+            for edge in (Layer.Edge.TOP, Layer.Edge.BOTTOM, Layer.Edge.LEFT, Layer.Edge.RIGHT):
+                Layer.set_anchor(win, edge, True)
+            Layer.set_exclusive_zone(win, -1)
+            # ON_DEMAND: keys only after the calendar is clicked, never stolen.
             Layer.set_keyboard_mode(win, Layer.KeyboardMode.ON_DEMAND)
+            mon_x, mon_w = focused_monitor(win)
 
             keys = Gtk.EventControllerKey()
             keys.connect("key-pressed", self.on_key)
             win.add_controller(keys)
+
+            overlay = Gtk.Overlay()
+            backdrop = Gtk.Box(hexpand=True, vexpand=True)
+            click = Gtk.GestureClick()
+            # "pressed", not "released": the release of the opening click lands here.
+            click.connect("pressed", lambda *_: self.quit() if time.monotonic() - self.opened > 0.3 else None)
+            backdrop.add_controller(click)
+            overlay.set_child(backdrop)
+
+            self.card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, css_classes=["card"],
+                                halign=Gtk.Align.START, valign=Gtk.Align.START, width_request=card_width)
             scroll = Gtk.EventControllerScroll(flags=Gtk.EventControllerScrollFlags.VERTICAL)
             scroll.connect("scroll", lambda _c, _dx, dy: self.shift(1 if dy > 0 else -1) or True)
-            win.add_controller(scroll)
-
-            self.card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, css_classes=["card"])
-            win.set_child(self.card)
+            self.card.add_controller(scroll)
+            cx = cursor_x() - mon_x
+            left = max(8, min(cx - card_width // 2, mon_w - card_width - 8))
+            self.card.set_margin_start(max(0, left - 18))   # CSS margin = shadow room
+            self.card.set_margin_top(44)
+            overlay.add_overlay(self.card)
+            win.set_child(overlay)
             self.win = win
             self.render()
+            self.opened = time.monotonic()
             win.present()
+            GLib.idle_add(lambda: win.set_focus(None) or False)
 
         def on_key(self, _ctl, keyval, _code, _state) -> bool:
             name = Gdk.keyval_name(keyval)
@@ -373,8 +436,10 @@ def popup() -> None:
             self.selected = date.today()
             self.render()
 
-        def select(self, g: date) -> None:
+        def select(self, g: date, jump: bool = False) -> None:
             self.selected = g
+            if jump:
+                self.year, self.month, _ = to_jalali(g)
             self.render()
 
         def render(self) -> None:
@@ -404,17 +469,24 @@ def popup() -> None:
             head.append(tb)
             self.card.append(head)
 
-            # Grid: Saturday is column 0; RTL direction puts it on the right.
+            # Weekday bar and grid: Saturday is column 0; RTL puts it on the right.
+            weekbar = Gtk.Grid(column_homogeneous=True, css_classes=["weekbar"])
+            weekbar.set_direction(Gtk.TextDirection.RTL)
+            for col, wd in enumerate(WEEK_HEADER_FA):
+                weekbar.attach(Gtk.Label(label=wd, css_classes=["wd"] + (["fri"] if col == 6 else [])),
+                               col, 0, 1, 1)
+            self.card.append(weekbar)
             grid = Gtk.Grid(column_spacing=4, row_spacing=4, column_homogeneous=True)
             grid.set_direction(Gtk.TextDirection.RTL)
-            for col, wd in enumerate(WEEK_HEADER_FA):
-                grid.attach(Gtk.Label(label=wd, css_classes=["wd"] + (["fri"] if col == 6 else [])),
-                            col, 0, 1, 1)
             offset = (first.weekday() + 2) % 7  # Saturday = 0
-            for i in range(days):
+            weeks = (offset + days + 6) // 7
+            # Fill the whole grid; days of the previous/next month are faded and
+            # clicking one moves to that month.
+            for i in range(-offset, weeks * 7 - offset):
                 g = first + timedelta(days=i)
-                col, row = (offset + i) % 7, 1 + (offset + i) // 7
-                classes = ["day"]
+                col, row = (offset + i) % 7, (offset + i) // 7
+                other = not 0 <= i < days
+                classes = ["day"] + (["other"] if other else [])
                 if g.weekday() == 4 or holiday(g):
                     classes.append("off")
                 if g == self.selected:
@@ -422,24 +494,32 @@ def popup() -> None:
                 if g == today:
                     classes.append("today")
                 cell = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
-                cell.append(Gtk.Label(label=fa(i + 1), css_classes=["num"]))
+                cell.append(Gtk.Label(label=fa(to_jalali(g)[2]), css_classes=["num"]))
                 cell.append(Gtk.Label(label=str(g.day), css_classes=["greg"]))
                 btn = Gtk.Button(child=cell, css_classes=classes)
                 tip = f"{jalali_long(g)}\n{g.strftime('%A, %-d %B %Y')}"
                 if h := holiday(g):
                     tip += f"\n{h}"
                 btn.set_tooltip_text(tip)
-                btn.connect("clicked", lambda _b, d=g: self.select(d))
+                btn.connect("clicked", lambda _b, d=g, o=other: self.select(d, jump=o))
                 grid.attach(btn, col, row, 1, 1)
             self.card.append(grid)
 
-            # Footer: selected day in both calendars.
-            self.card.append(Gtk.Box(css_classes=["sep"]))
+            # Footer card: selected day in both calendars, relative day, holiday.
             s = self.selected
-            self.card.append(Gtk.Label(label=jalali_long(s), css_classes=["foot-fa"], xalign=1))
-            self.card.append(Gtk.Label(label=s.strftime("%A, %-d %B %Y"), css_classes=["foot-en"], xalign=1))
+            foot = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, css_classes=["foot"])
+            top = Gtk.Box(spacing=8)
+            top.set_direction(Gtk.TextDirection.RTL)
+            top.append(Gtk.Label(label=jalali_long(s), css_classes=["foot-fa"], xalign=1, hexpand=True))
+            top.append(Gtk.Label(label=relative_day(s), css_classes=["rel"], valign=Gtk.Align.CENTER))
+            foot.append(top)
+            bottom = Gtk.Box(spacing=8)
+            bottom.set_direction(Gtk.TextDirection.RTL)
+            bottom.append(Gtk.Label(label=s.strftime("%A, %-d %B %Y"), css_classes=["foot-en"], xalign=1, hexpand=True))
             if h := holiday(s):
-                self.card.append(Gtk.Label(label=f"تعطیل رسمی: {h}", css_classes=["foot-holiday"], xalign=1))
+                bottom.append(Gtk.Label(label=f"تعطیل رسمی: {h}", css_classes=["foot-holiday"], valign=Gtk.Align.CENTER))
+            foot.append(bottom)
+            self.card.append(foot)
 
     CalendarPopup().run([])
 
