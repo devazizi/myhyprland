@@ -229,10 +229,12 @@ All in `config/hypr/` unless noted, all `set -euo pipefail` bash.
 `config/waybar/calendar.py` (Python, stdlib only for the bar; GTK4 + gtk4-layer-shell
 for the popup).
 
-- **Bar pill** (`custom/jalali`, next to the clock): today's Jalali date in Persian,
-  e.g. `۱۴ آذر ۱۴۰۵`. Red on Fridays and fixed holidays. Hover: full date in both calendars.
-  Right click toggles short / long (`شنبه ۱۴ آذر ۱۴۰۵`); the choice is saved in
-  `~/.local/state/alihypr/calendar-format`.
+- **Bar pill** (`custom/jalali`, replaces waybar's clock): Jalali date and 24 h time in
+  Persian, e.g. `۱۴ آذر ۱۴۰۵ · ۱۳:۴۸`. `calendar.py watch` runs continuously and prints
+  on every minute change (it checks every 2 s, so the time is right straight after
+  suspend). Red on Fridays and fixed holidays. Hover: full date in both calendars plus
+  the time. Right click toggles the date between short and long
+  (`شنبه ۱۴ آذر ۱۴۰۵`); the choice is saved in `~/.local/state/alihypr/calendar-format`.
 - **Popup** (left click; click again or `Esc` to close): Jalali month grid laid out
   right to left (Saturday on the right) with Persian numerals and the Gregorian day
   under each date, Fridays and fixed official holidays in red, today highlighted.

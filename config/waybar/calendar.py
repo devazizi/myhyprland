@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Jalali (Persian solar Hijri) date for waybar, plus a popup month calendar.
 
-  calendar.py bar     JSON for the waybar custom module (Jalali date + tooltip)
-  calendar.py toggle  switch the bar text between short and long format
+  calendar.py watch   waybar module: Jalali date + time, updated each minute
+  calendar.py bar     the same JSON once (for testing)
+  calendar.py toggle  switch the bar text between short and long date format
   calendar.py popup   open the calendar popup, or close it if it is open
   calendar.py test    self-check of the Jalali conversion
 
@@ -21,8 +22,11 @@ from __future__ import annotations
 import json
 import os
 import re
+import signal
+import subprocess
 import sys
-from datetime import date, timedelta
+import time
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 HOME = Path.home()
@@ -150,29 +154,61 @@ def holiday(g: date) -> str | None:
 # --------------------------------------------------------------------------
 # Waybar module
 # --------------------------------------------------------------------------
-CAL_ICON = "\U000F00ED"  # nf-md-calendar
+CAL_ICON = "\U000F00F0"  # nf-md-calendar_clock
 
 
-def bar() -> None:
-    today = date.today()
+class _Wake(Exception):
+    """Raised by the SIGUSR1 handler to cut the watch loop's sleep short."""
+
+
+def payload(now: datetime) -> str:
+    today = now.date()
     long_fmt = FORMAT_STATE.exists() and FORMAT_STATE.read_text().strip() == "long"
-    text = jalali_long(today) if long_fmt else jalali_short(today)
-    # The label is right to left (first strong character is Persian), so the
-    # icon goes last in logical order to be drawn on the left.
-    tip = [jalali_long(today), today.strftime("%A, %-d %B %Y")]
+    day = jalali_long(today) if long_fmt else jalali_short(today)
+    # The label is right to left (first strong character is Persian): logical
+    # order date, time, icon is drawn as  icon  time · date  with the date on
+    # the right, which is how it reads in Persian.
+    text = f"{day}  ·  {fa(now.strftime('%H:%M'))}  {CAL_ICON}"
+    tip = [jalali_long(today), now.strftime("%A, %-d %B %Y  %H:%M")]
     if h := holiday(today):
         tip.append(f"تعطیل: {h}")
     tip.append("\nClick: calendar   Right click: short/long date")
     classes = ["holiday"] if holiday(today) or today.weekday() == 4 else []
-    print(json.dumps({"text": f"{text}  {CAL_ICON}", "tooltip": "\n".join(tip), "class": classes},
-                     ensure_ascii=False), flush=True)
+    return json.dumps({"text": text, "tooltip": "\n".join(tip), "class": classes}, ensure_ascii=False)
+
+
+def bar() -> None:
+    print(payload(datetime.now()), flush=True)
+
+
+def watch() -> None:
+    """Continuous waybar module: print on every minute change and on SIGUSR1.
+
+    Polls every 2 s instead of sleeping to the next minute so the time is
+    right straight after suspend (sleep does not count suspended time).
+    """
+    def wake(_sig, _frame):
+        raise _Wake
+
+    signal.signal(signal.SIGUSR1, wake)
+    last = None
+    while True:
+        try:
+            now = datetime.now()
+            key = now.strftime("%Y%m%d%H%M")
+            if key != last:
+                print(payload(now), flush=True)
+                last = key
+            time.sleep(2)
+        except _Wake:
+            last = None  # format changed: print again right away
 
 
 def toggle_format() -> None:
     STATE_DIR.mkdir(parents=True, exist_ok=True)
     cur = FORMAT_STATE.read_text().strip() if FORMAT_STATE.exists() else "short"
     FORMAT_STATE.write_text(("short" if cur == "long" else "long") + "\n")
-    os.system("pkill -RTMIN+10 -x waybar")
+    subprocess.run(["pkill", "-USR1", "-f", "waybar/calendar.py watch"], check=False)
 
 
 # --------------------------------------------------------------------------
@@ -218,7 +254,7 @@ def popup_css(c: dict[str, str]) -> str:
     return f"""
     window.cal {{ background: transparent; }}
     .card {{
-      background: alpha({c['base']}, 0.90);
+      background: {c['base']};  /* opaque: the calendar must stay readable over busy windows */
       border: 1px solid alpha({c['mauve']}, 0.35);
       border-radius: 18px;
       padding: 16px 16px 12px 16px;
@@ -410,7 +446,7 @@ def popup() -> None:
 
 def main() -> int:
     cmd = sys.argv[1] if len(sys.argv) > 1 else "bar"
-    actions = {"bar": bar, "toggle": toggle_format, "popup": popup, "test": selftest}
+    actions = {"bar": bar, "watch": watch, "toggle": toggle_format, "popup": popup, "test": selftest}
     if cmd not in actions:
         print(__doc__, file=sys.stderr)
         return 2
