@@ -65,3 +65,8 @@ woff2-font-awesome
 # Terminal multiplexer
 tmux
 fzf
+
+# Jalali calendar popup (waybar/calendar.py)
+gtk4
+gtk4-layer-shell
+python-gobject

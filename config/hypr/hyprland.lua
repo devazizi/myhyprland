@@ -500,11 +500,13 @@ local glassLayers = {
     { name = "glass-swaync", ns = "^(swaync-control-center|swaync-notification-window)$" },
     { name = "glass-osd",    ns = "^(swayosd)$" },
     { name = "glass-logout", ns = "^(logout_dialog)$" },
+    { name = "glass-calendar", ns = "^(alihypr-calendar)$" },
 }
 for _, l in ipairs(glassLayers) do
     hl.layer_rule({ name = l.name, match = { namespace = l.ns }, blur = true, ignore_alpha = 0.2 })
 end
 hl.layer_rule({ name = "anim-logout", match = { namespace = "^(logout_dialog)$" }, animation = "fade" })
+hl.layer_rule({ name = "anim-calendar", match = { namespace = "^(alihypr-calendar)$" }, animation = "popin 90%" })
 
 -- Hyprland-run windowrule
 hl.window_rule({

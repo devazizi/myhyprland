@@ -21,6 +21,7 @@
     "bluetooth",
     "battery",
     "tray",
+    "custom/jalali",
     "clock",
     "custom/notification",
     "custom/power"
@@ -191,5 +192,13 @@
     "interval": 60,
     "signal": 9,
     "on-click": "~/.config/hypr/nightlight.sh toggle"
+  },
+  "custom/jalali": {
+    "exec": "~/.config/waybar/calendar.py bar",
+    "return-type": "json",
+    "interval": 60,
+    "signal": 10,
+    "on-click": "~/.config/waybar/calendar.py popup",
+    "on-click-right": "~/.config/waybar/calendar.py toggle"
   }
 }

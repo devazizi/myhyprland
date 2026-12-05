@@ -28,7 +28,7 @@ tooltip label { color: @text; }
 
 /* Every module is a rounded pill */
 #custom-launcher, #workspaces, #window, #clock, #language, #cpu, #memory, #backlight,
-#wireplumber, #network, #bluetooth, #custom-nightlight, #battery, #tray, #custom-notification, #custom-power {
+#wireplumber, #network, #bluetooth, #custom-nightlight, #battery, #tray, #custom-jalali, #custom-notification, #custom-power {
   background: @surface0;
   border-radius: 10px;
   margin: 5px 0;
@@ -63,6 +63,9 @@ tooltip label { color: @text; }
 window#waybar.empty #window { background: transparent; padding: 0; }
 
 #clock    { color: @pink; padding: 0 16px; }
+/* Jalali date: Persian text needs Vazirmatn; the icon falls back to the Nerd Font. */
+#custom-jalali { color: @teal; font-family: "Vazirmatn", "JetBrainsMono Nerd Font", sans-serif; padding: 0 14px; }
+#custom-jalali.holiday { color: @red; }
 #language { color: @peach; }
 #cpu      { color: @blue; }
 #memory   { color: @sapphire; }

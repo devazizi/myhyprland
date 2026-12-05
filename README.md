@@ -224,6 +224,31 @@ All in `config/hypr/` unless noted, all `set -euo pipefail` bash.
 | `lock-status.sh` | no args | Battery text for the hyprlock corner; sums all `BAT*`, prints nothing without a battery. |
 | `waybar/power-menu.sh` | no args | rofi power menu used by the bar button and `SUPER + ESC`. |
 
+## Jalali calendar
+
+`config/waybar/calendar.py` (Python, stdlib only for the bar; GTK4 + gtk4-layer-shell
+for the popup).
+
+- **Bar pill** (`custom/jalali`, next to the clock): today's Jalali date in Persian,
+  e.g. `۱۴ آذر`. Red on Fridays and fixed holidays. Hover: full date in both calendars.
+  Right click toggles short / long (`شنبه ۱۴ آذر ۱۴۰۵`); the choice is saved in
+  `~/.local/state/alihypr/calendar-format`.
+- **Popup** (left click; click again or `Esc` to close): Jalali month grid laid out
+  right to left (Saturday on the right) with Persian numerals and the Gregorian day
+  under each date, Fridays and fixed official holidays in red, today highlighted.
+  Click a day to show it in both calendars (and the holiday name) in the footer.
+  Navigate with the arrow buttons, mouse wheel, `Left`/`Right` or `PageUp`/`PageDown`;
+  `Home` or `امروز` jumps back to today. Colours come from `waybar/colors-<theme>.css`,
+  so it follows the light/dark switch. Layer namespace `alihypr-calendar` gets blur and
+  a pop-in animation from `hyprland.lua`.
+- **Conversion:** the jalaali-js algorithm. `calendar.py test` checks known dates and a
+  day-by-day round trip for 1300-1500; it was also compared with ICU's Persian calendar
+  for every day from 1950 to 2100 (no differences).
+- **Limits:** only the fixed solar holidays are marked (Nowruz, 12-13 Farvardin,
+  14-15 Khordad, 22 Bahman, 29 Esfand). Lunar holidays depend on the announced moon
+  sighting and are not included.
+- Requires `gtk4`, `gtk4-layer-shell`, `python-gobject` and the Vazirmatn font.
+
 ## tmux
 
 `config/tmux/tmux.conf` is the only tmux config (tmux reads `~/.config/tmux/tmux.conf`;
