@@ -251,6 +251,32 @@ for the popup).
   sighting and are not included.
 - Requires `gtk4`, `gtk4-layer-shell`, `python-gobject` and the Vazirmatn font.
 
+## Quick Settings (GNOME-style)
+
+`config/waybar/quicksettings.py` (GTK4 + gtk4-layer-shell, same approach and theme
+colours as the calendar).
+
+- **Status pill** (`group/quick`): network, Bluetooth, volume and battery icons share one
+  pill. Click any of them to open the panel. Right click: network opens the Wi-Fi list,
+  Bluetooth the device list, volume mutes; scrolling on the volume icon still changes it.
+  The separate brightness and night-light pills are gone (both are in the panel).
+- **Panel**, under the cursor on the focused monitor:
+  - top row: battery, screenshot (area), Settings (KDE System Settings), lock, power menu
+  - sliders: output volume (icon = mute, arrow = choose output device), screen brightness
+  - tiles: Wi-Fi and Bluetooth (arrow opens the network / device list), Power Mode
+    (cycles power-saver / balanced / performance), Night Light, Dark Style (`theme.py`),
+    Do Not Disturb (swaync), Microphone mute, Airplane Mode (`rfkill block all`)
+  - Wi-Fi page: networks by signal, click to join; Rescan; nm-connection-editor link.
+    Joining a *new secured* network closes the panel first so nm-applet's password
+    dialog is not hidden under it. Bluetooth page: paired devices with battery level,
+    click to connect / disconnect; blueman-manager link. Sound page: output devices.
+- Closes on a click outside the card, a second click on the pill, or `Esc` (once the
+  panel has been clicked). It never grabs the keyboard on its own (`ON_DEMAND`) and
+  starts with no button focused, so typing in another window cannot press its buttons.
+- `quicksettings.py wifi|bt|audio` opens straight on that page. All commands run
+  asynchronously; apps are started through `hyprctl dispatch` so they outlive the panel.
+- Opens in about one second (Python + GTK start-up).
+
 ## tmux
 
 `config/tmux/tmux.conf` is the only tmux config (tmux reads `~/.config/tmux/tmux.conf`;

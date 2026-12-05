@@ -92,6 +92,16 @@ window#waybar.empty #window { background: transparent; padding: 0; }
 
 #tray > .needs-attention { background: @red; border-radius: 6px; }
 
+/* Quick Settings status pill (group/quick): network, Bluetooth, volume and
+   battery share one pill like GNOME's status area; any click opens
+   quicksettings.py. The member modules drop their own pill background. */
+#quick { background: @surface0; border-radius: 10px; margin: 5px 0; padding: 0 6px; }
+#quick:hover { background: @surface1; }
+#quick #network, #quick #bluetooth, #quick #wireplumber, #quick #battery {
+  background: transparent; margin: 0; padding: 0 6px;
+}
+#quick #battery.critical:not(.charging) { background: @red; border-radius: 8px; }
+
 #custom-notification { color: @yellow; padding: 0 13px; }
 #custom-power {
   color: @red;

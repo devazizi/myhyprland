@@ -70,3 +70,6 @@ fzf
 gtk4
 gtk4-layer-shell
 python-gobject
+
+# Quick Settings panel (waybar/quicksettings.py)
+power-profiles-daemon
