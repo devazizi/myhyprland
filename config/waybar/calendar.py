@@ -168,8 +168,8 @@ def payload(now: datetime) -> str:
     # The label is right to left (first strong character is Persian): logical
     # order date, time, icon is drawn as  icon  time · date  with the date on
     # the right, which is how it reads in Persian.
-    text = f"{day}  ·  {fa(now.strftime('%H:%M'))}  {CAL_ICON}"
-    tip = [jalali_long(today), now.strftime("%A, %-d %B %Y  %H:%M")]
+    text = f"{day}  ·  {fa(now.strftime('%H:%M:%S'))}  {CAL_ICON}"
+    tip = [jalali_long(today), now.strftime("%A, %-d %B %Y  %H:%M:%S")]
     if h := holiday(today):
         tip.append(f"تعطیل: {h}")
     tip.append("\nClick: calendar   Right click: short/long date")
@@ -182,10 +182,10 @@ def bar() -> None:
 
 
 def watch() -> None:
-    """Continuous waybar module: print on every minute change and on SIGUSR1.
+    """Continuous waybar module: print every second and on SIGUSR1.
 
-    Polls every 2 s instead of sleeping to the next minute so the time is
-    right straight after suspend (sleep does not count suspended time).
+    Sleeps only to the next second boundary, so the clock ticks on time and
+    is right straight after suspend.
     """
     def wake(_sig, _frame):
         raise _Wake
@@ -195,11 +195,11 @@ def watch() -> None:
     while True:
         try:
             now = datetime.now()
-            key = now.strftime("%Y%m%d%H%M")
+            key = now.strftime("%Y%m%d%H%M%S")
             if key != last:
                 print(payload(now), flush=True)
                 last = key
-            time.sleep(2)
+            time.sleep(1.005 - datetime.now().microsecond / 1e6)
         except _Wake:
             last = None  # format changed: print again right away
 

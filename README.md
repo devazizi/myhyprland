@@ -230,9 +230,9 @@ All in `config/hypr/` unless noted, all `set -euo pipefail` bash.
 for the popup).
 
 - **Bar pill** (`custom/jalali`, replaces waybar's clock): Jalali date and 24 h time in
-  Persian, e.g. `۱۴ آذر ۱۴۰۵ · ۱۳:۴۸`. `calendar.py watch` runs continuously and prints
-  on every minute change (it checks every 2 s, so the time is right straight after
-  suspend). Red on Fridays and fixed holidays. Hover: full date in both calendars plus
+  Persian, e.g. `۱۴ آذر ۱۴۰۵ · ۱۳:۴۸:۰۵`. `calendar.py watch` runs continuously and prints
+  every second, sleeping only to the next second boundary (so it is right straight after
+  suspend); tabular digits keep the pill width steady. Red on Fridays and fixed holidays. Hover: full date in both calendars plus
   the time. Right click toggles the date between short and long
   (`شنبه ۱۴ آذر ۱۴۰۵`); the choice is saved in `~/.local/state/alihypr/calendar-format`.
 - **Popup** (left click; close with a click outside, a second click on the pill, or

@@ -63,7 +63,8 @@ tooltip label { color: @text; }
 window#waybar.empty #window { background: transparent; padding: 0; }
 
 /* Jalali date + time (replaces the clock): Persian text needs Vazirmatn; the icon falls back to the Nerd Font. */
-#custom-jalali { color: @teal; font-family: "Vazirmatn", "JetBrainsMono Nerd Font", sans-serif; padding: 0 14px; }
+#custom-jalali { color: @teal; font-family: "Vazirmatn", "JetBrainsMono Nerd Font", sans-serif; padding: 0 14px;
+                 font-feature-settings: "tnum"; /* fixed-width digits: the pill does not jiggle every second */ }
 #custom-jalali.holiday { color: @red; }
 #language { color: @peach; }
 #cpu      { color: @blue; }
