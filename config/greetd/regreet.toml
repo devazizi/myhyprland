@@ -1,0 +1,15 @@
+[background]
+path = "/etc/greetd/background.png"
+fit = "Cover"
+
+[GTK]
+application_prefer_dark_theme = true
+font_name = "Noto Sans 11"
+icon_theme_name = "breeze"
+
+[appearance]
+greeting_msg = "Welcome back"
+
+[commands]
+reboot = [ "systemctl", "reboot" ]
+poweroff = [ "systemctl", "poweroff" ]

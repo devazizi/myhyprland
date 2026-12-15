@@ -1,0 +1,71 @@
+/* Modern frosted-glass ReGreet theme matching alihypr */
+
+window {
+  background-color: transparent;
+  color: #d3c6aa;
+  font-family: "Noto Sans", "JetBrainsMono Nerd Font", sans-serif;
+}
+
+/* Main login card */
+frame,
+.background box.vertical > box.vertical {
+  background-color: rgba(30, 34, 42, 0.82);
+  border: 1px solid rgba(131, 192, 146, 0.28);
+  border-radius: 22px;
+  padding: 28px 32px;
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.50);
+}
+
+/* Clock & greeting */
+label {
+  color: #d3c6aa;
+}
+
+/* Inputs */
+entry {
+  background-color: rgba(45, 53, 59, 0.88);
+  color: #d3c6aa;
+  border: 1px solid rgba(131, 192, 146, 0.30);
+  border-radius: 12px;
+  padding: 10px 14px;
+  min-height: 22px;
+  caret-color: #83c092;
+}
+
+entry:focus {
+  border-color: #83c092;
+  box-shadow: 0 0 0 2px rgba(131, 192, 146, 0.22);
+}
+
+/* Buttons & dropdowns */
+button {
+  background-color: rgba(52, 63, 68, 0.85);
+  color: #d3c6aa;
+  border: 1px solid rgba(133, 146, 137, 0.28);
+  border-radius: 12px;
+  padding: 8px 16px;
+  font-weight: 600;
+  transition: all 180ms ease;
+}
+
+button:hover {
+  background-color: rgba(68, 82, 88, 0.95);
+  border-color: rgba(131, 192, 146, 0.55);
+}
+
+button.suggested-action {
+  background-image: linear-gradient(135deg, #83c092, #7fbbb3);
+  color: #1e222a;
+  border: none;
+  font-weight: 700;
+}
+
+button.suggested-action:hover {
+  opacity: 0.92;
+}
+
+button.destructive-action:hover {
+  background-color: #e67e80;
+  color: #1e222a;
+  border-color: #e67e80;
+}
