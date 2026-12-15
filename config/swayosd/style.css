@@ -6,10 +6,10 @@ window#osd {
   border-radius: 999px;
   border: 1px solid @osd_border;
   background: @osd_bg;
-  padding: 12px 20px;
+  padding: 12px 22px;
 }
 window#osd #container { margin: 4px; }
 window#osd image, window#osd label { color: @osd_fg; }
-window#osd progressbar, window#osd segmentedprogress { min-height: 8px; border-radius: 999px; background: transparent; border: none; }
+window#osd progressbar, window#osd segmentedprogress { min-height: 9px; border-radius: 999px; background: transparent; border: none; }
 window#osd trough, window#osd segment { min-height: inherit; border-radius: inherit; border: none; background: @osd_trough; }
 window#osd progress, window#osd segment.active { min-height: inherit; border-radius: inherit; border: none; background: @osd_accent; }

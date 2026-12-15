@@ -107,58 +107,62 @@ def css(c: dict[str, str]) -> str:
       to   {{ opacity: 1; transform: none; }}
     }}
     .card {{
-      background-color: {c['base']};
-      background-image: linear-gradient(160deg, alpha({accent}, 0.10), transparent 40%);
+      background-color: alpha({c['base']}, 0.84);
+      background-image: linear-gradient(155deg, alpha({accent}, 0.12), transparent 45%);
       color: {c['text']};
-      border-radius: 26px; padding: 16px;
-      box-shadow: 0 18px 44px alpha(black, 0.35), 0 0 0 1px alpha({accent}, 0.22);
+      border-radius: 22px; padding: 14px;
+      box-shadow: 0 20px 48px alpha(black, 0.38), inset 0 0 0 1px alpha({accent}, 0.24);
       margin: 6px 18px 30px 18px;   /* room for the shadow */
       font-family: "Noto Sans", "Vazirmatn", sans-serif; font-size: 13px;
-      animation: qs-pop 220ms cubic-bezier(0.05, 0.7, 0.1, 1);
+      animation: qs-pop 200ms cubic-bezier(0.22, 1, 0.36, 1);
     }}
-    .icon {{ font-family: "JetBrainsMono Nerd Font"; font-size: 17px; }}
+    .icon {{ font-family: "JetBrainsMono Nerd Font"; font-size: 16px; }}
     .muted {{ color: {c['overlay0']}; }}
     .small {{ font-size: 11px; }}
-    .title {{ font-weight: 700; }}
+    .title {{ font-weight: 650; font-size: 12.5px; }}
     button {{ background: none; border: none; box-shadow: none; outline: none; color: {c['text']};
-              padding: 0; min-height: 0; min-width: 0; transition: all 180ms ease; }}
+              padding: 0; min-height: 0; min-width: 0; transition: all 180ms cubic-bezier(0.22, 1, 0.36, 1); }}
 
     /* header */
-    .avatar {{ min-width: 40px; min-height: 40px; border-radius: 999px;
+    .avatar {{ min-width: 36px; min-height: 36px; border-radius: 12px;
                background-image: linear-gradient(135deg, {accent}, {accent2});
-               color: {c['base']}; font-size: 18px; font-weight: 800; }}
-    .who {{ font-size: 14px; font-weight: 700; }}
+               color: {c['base']}; font-size: 16px; font-weight: 800; }}
+    .who {{ font-size: 13.5px; font-weight: 700; }}
     .meta {{ font-size: 11px; color: {c['overlay0']}; }}
-    .meta .icon {{ font-size: 12px; }}
-    button.round {{ min-width: 36px; min-height: 36px; border-radius: 999px; background: {c['surface0']}; }}
-    button.round:hover {{ background: {c['surface1']}; }}
+    .meta .icon {{ font-size: 11.5px; }}
+    button.round {{ min-width: 32px; min-height: 32px; border-radius: 10px;
+                    background: alpha({c['surface0']}, 0.72);
+                    box-shadow: inset 0 0 0 1px alpha({c['overlay0']}, 0.16); }}
+    button.round:hover {{ background: alpha({c['surface1']}, 0.9); }}
     button.round.danger:hover {{ background: {c['red']}; color: {c['base']}; }}
 
     /* slider section */
-    .section {{ background: alpha({c['surface0']}, 0.65); border-radius: 20px; padding: 6px 8px; }}
-    .slider-row {{ min-height: 42px; }}
-    button.slider-icon {{ min-width: 36px; min-height: 36px; border-radius: 999px; }}
-    button.slider-icon:hover, button.arrow:hover {{ background: {c['surface1']}; }}
-    button.arrow {{ min-width: 30px; min-height: 30px; border-radius: 999px; }}
-    .pct {{ min-width: 40px; font-size: 11px; font-weight: 700; color: {c['subtext']}; }}
+    .section {{ background: alpha({c['surface0']}, 0.52); border-radius: 16px; padding: 6px 10px;
+                box-shadow: inset 0 0 0 1px alpha({c['overlay0']}, 0.14); }}
+    .slider-row {{ min-height: 38px; }}
+    button.slider-icon {{ min-width: 32px; min-height: 32px; border-radius: 10px; }}
+    button.slider-icon:hover, button.arrow:hover {{ background: alpha({c['surface1']}, 0.85); }}
+    button.arrow {{ min-width: 28px; min-height: 28px; border-radius: 9px; }}
+    .pct {{ min-width: 38px; font-size: 11px; font-weight: 700; color: {c['subtext']}; }}
     scale {{ padding: 0 8px; }}
-    scale trough {{ min-height: 8px; border-radius: 999px; background: alpha({c['overlay0']}, 0.28); }}
+    scale trough {{ min-height: 10px; border-radius: 999px; background: alpha({c['overlay0']}, 0.24); }}
     scale highlight {{ border-radius: 999px; background-image: linear-gradient(90deg, {accent}, {accent2}); }}
-    scale slider {{ min-width: 20px; min-height: 20px; margin: -7px; border-radius: 999px;
-                    background: {c['base']}; border: 3px solid {accent};
-                    box-shadow: 0 2px 6px alpha(black, 0.25); transition: all 120ms ease; }}
-    scale slider:hover {{ min-width: 22px; min-height: 22px; margin: -8px; }}
+    scale slider {{ min-width: 14px; min-height: 14px; margin: -2px; border-radius: 999px;
+                    background: {c['text']}; border: 2px solid {accent};
+                    box-shadow: 0 2px 6px alpha(black, 0.30); transition: all 140ms ease; }}
+    scale slider:hover {{ min-width: 17px; min-height: 17px; margin: -3.5px; background: {c['base']}; border-width: 3px; }}
 
     /* toggle tiles */
-    .tile {{ border-radius: 20px; background: {c['surface0']}; min-height: 58px;
-             box-shadow: inset 0 0 0 1px alpha({c['overlay0']}, 0.15); transition: all 200ms ease; }}
-    .tile button.main {{ border-radius: 20px; padding: 0 6px 0 8px; }}
+    .tile {{ border-radius: 14px; background: alpha({c['surface0']}, 0.58); min-height: 52px;
+             box-shadow: inset 0 0 0 1px alpha({c['overlay0']}, 0.16);
+             transition: all 200ms cubic-bezier(0.22, 1, 0.36, 1); }}
+    .tile button.main {{ border-radius: 14px; padding: 0 6px 0 8px; }}
     .tile button.main:hover, .tile button.tarrow:hover {{ background: alpha({c['text']}, 0.06); }}
-    .tile button.tarrow {{ border-radius: 999px; min-width: 32px; min-height: 32px; margin: 0 8px 0 0; }}
-    .badge {{ min-width: 36px; min-height: 36px; border-radius: 999px; background: alpha({c['overlay0']}, 0.18); }}
+    .tile button.tarrow {{ border-radius: 10px; min-width: 28px; min-height: 28px; margin: 0 8px 0 0; }}
+    .badge {{ min-width: 32px; min-height: 32px; border-radius: 10px; background: alpha({c['overlay0']}, 0.16); }}
     .tile.on {{ background-image: linear-gradient(135deg, {accent}, mix({accent}, {accent2}, 0.55));
-                box-shadow: 0 4px 14px alpha({accent}, 0.30); }}
-    .tile.on .badge {{ background: alpha({c['base']}, 0.22); }}
+                box-shadow: 0 6px 16px alpha({accent}, 0.26), inset 0 1px 0 0 alpha(white, 0.18); }}
+    .tile.on .badge {{ background: alpha({c['base']}, 0.20); }}
     .tile.on button, .tile.on label {{ color: {c['base']}; }}
     .tile.on button.main:hover, .tile.on button.tarrow:hover {{ background: alpha({c['base']}, 0.14); }}
     .tile .sub {{ font-size: 11px; }}

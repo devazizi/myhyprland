@@ -23,29 +23,31 @@ configuration {
 }
 
 window {
-  width: 560px;
+  width: 580px;
   background-color: @glass;
-  border: 2px;
+  border: 1px;
   border-color: @border-soft;
-  border-radius: 14px;
-  padding: 14px;
+  border-radius: 18px;
+  padding: 18px;
 }
 
-mainbox { spacing: 10px; children: [ inputbar, listview ]; }
+mainbox { spacing: 12px; children: [ inputbar, listview ]; }
 
 inputbar {
   background-color: @input-bg;
-  border-radius: 10px;
-  padding: 10px 14px;
-  spacing: 10px;
+  border: 1px;
+  border-color: @border-soft;
+  border-radius: 12px;
+  padding: 12px 16px;
+  spacing: 12px;
   children: [ prompt, entry ];
 }
 prompt { text-color: @mauve; font: "JetBrainsMono Nerd Font Bold 11"; }
 entry  { placeholder: "Search..."; placeholder-color: @subtext; }
 
-listview { lines: 8; columns: 1; spacing: 4px; fixed-height: false; scrollbar: false; border: 0; }
+listview { lines: 8; columns: 1; spacing: 5px; fixed-height: false; scrollbar: false; border: 0; }
 
-element { padding: 8px 12px; border-radius: 8px; spacing: 10px; }
+element { padding: 10px 14px; border-radius: 10px; spacing: 12px; }
 /* Set row colours explicitly: rofi's built-in theme otherwise supplies a dark
    normal-foreground that is unreadable on the dark palette. */
 element normal.normal, element alternate.normal { background-color: transparent; text-color: @text; }

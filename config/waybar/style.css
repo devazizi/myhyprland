@@ -5,7 +5,7 @@
 
 * {
   font-family: "JetBrainsMono Nerd Font", "Font Awesome 7 Free", sans-serif;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   min-height: 0;
   border: none;
@@ -13,26 +13,32 @@
 }
 
 window#waybar {
-  background: alpha(@base, 0.72);
+  background: alpha(@base, 0.68);
   color: @text;
-  border-radius: 14px;
-  border: 2px solid alpha(@mauve, 0.25);
+  border-radius: 16px;
+  border: 1px solid alpha(@mauve, 0.22);
 }
 
 tooltip {
-  background: @mantle;
-  border: 1px solid @surface1;
-  border-radius: 10px;
+  background: alpha(@mantle, 0.94);
+  border: 1px solid alpha(@mauve, 0.25);
+  border-radius: 12px;
 }
-tooltip label { color: @text; }
+tooltip label { color: @text; padding: 2px 4px; }
 
-/* Every module is a rounded pill */
+/* Every module is a translucent glass pill */
 #custom-launcher, #workspaces, #window, #language, #cpu, #memory, #backlight,
 #wireplumber, #network, #bluetooth, #custom-nightlight, #battery, #tray, #custom-jalali, #custom-notification, #custom-power {
-  background: @surface0;
-  border-radius: 10px;
+  background: alpha(@surface0, 0.65);
+  border: 1px solid alpha(@surface1, 0.45);
+  border-radius: 11px;
   margin: 5px 0;
   padding: 0 12px;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#custom-launcher:hover, #language:hover, #custom-jalali:hover, #custom-notification:hover {
+  background: alpha(@surface1, 0.85);
 }
 
 #custom-launcher {
@@ -46,27 +52,35 @@ tooltip label { color: @text; }
 #workspaces button {
   color: @overlay0;
   background: transparent;
-  padding: 0 7px;
-  margin: 3px 1px;
+  padding: 0 8px;
+  margin: 3px 2px;
   border-radius: 8px;
-  transition: all 0.25s ease;
+  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 #workspaces button.active {
   color: @base;
-  background: linear-gradient(90deg, @mauve, @blue);
-  padding: 0 14px;
+  background: linear-gradient(135deg, @mauve, @blue);
+  padding: 0 16px;
 }
-#workspaces button:hover { color: @text; background: @surface1; }
+#workspaces button:hover { color: @text; background: alpha(@surface1, 0.85); }
 #workspaces button.urgent { color: @base; background: @red; }
 
 #window { color: @subtext; }
-window#waybar.empty #window { background: transparent; padding: 0; }
+window#waybar.empty #window { background: transparent; border-color: transparent; padding: 0; }
 
 /* Jalali date + time (replaces the clock): Persian text needs Vazirmatn; the icon falls back to the Nerd Font. */
 #custom-jalali { color: @teal; font-family: "Vazirmatn", "JetBrainsMono Nerd Font", sans-serif; padding: 0 14px;
                  font-feature-settings: "tnum"; /* fixed-width digits: the pill does not jiggle every second */ }
 #custom-jalali.holiday { color: @red; }
-#language { color: @peach; }
+#language {
+  color: @peach;
+  background: alpha(@peach, 0.12);
+  border: 1px solid alpha(@peach, 0.28);
+  padding: 0 10px;
+}
+#language:hover {
+  background: alpha(@peach, 0.22);
+}
 #cpu      { color: @blue; }
 #memory   { color: @sapphire; }
 #backlight{ color: @yellow; }
@@ -96,10 +110,17 @@ window#waybar.empty #window { background: transparent; padding: 0; }
 /* Quick Settings status pill (group/quick): network, Bluetooth, volume and
    battery share one pill like GNOME's status area; any click opens
    quicksettings.py. The member modules drop their own pill background. */
-#quick { background: @surface0; border-radius: 10px; margin: 5px 0; padding: 0 6px; }
-#quick:hover { background: @surface1; }
+#quick {
+  background: alpha(@surface0, 0.65);
+  border: 1px solid alpha(@surface1, 0.45);
+  border-radius: 11px;
+  margin: 5px 0;
+  padding: 0 6px;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#quick:hover { background: alpha(@surface1, 0.85); }
 #quick #network, #quick #bluetooth, #quick #wireplumber, #quick #battery {
-  background: transparent; margin: 0; padding: 0 6px;
+  background: transparent; border: none; border-radius: 0; margin: 0; padding: 0 6px;
 }
 #quick #battery.critical:not(.charging) { background: @red; border-radius: 8px; }
 

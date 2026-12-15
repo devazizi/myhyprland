@@ -1,10 +1,10 @@
 {
   "layer": "top",
   "position": "top",
-  "height": 36,
-  "margin-top": 6,
-  "margin-left": 10,
-  "margin-right": 10,
+  "height": 38,
+  "margin-top": 8,
+  "margin-left": 8,
+  "margin-right": 8,
   "spacing": 6,
   "modules-left": [
     "custom/launcher",
@@ -48,10 +48,10 @@
     "separate-outputs": true
   },
   "hyprland/language": {
-    "format": "󰌌  {}",
+    "format": "󰗊 {}",
     "format-en": "EN",
     "format-fa": "FA",
-    "min-length": 6,
+    "tooltip-format": "Layout: {long}\nClick to switch",
     "on-click": "hyprctl switchxkblayout all next"
   },
   "cpu": {

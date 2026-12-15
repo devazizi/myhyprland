@@ -9,15 +9,16 @@ window { background-color: @wl_window; }
 
 button {
   color: @wl_fg;
-  font-size: 17px;
+  font-size: 16px;
+  font-weight: 600;
   background-color: @wl_button;
-  border: 2px solid @wl_border;
-  border-radius: 24px;
+  border: 1px solid @wl_border;
+  border-radius: 28px;
   margin: 14px;
   background-repeat: no-repeat;
   background-position: center 42%;
   background-size: 64px;
-  transition: all 0.15s ease;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 /* keyboard focus: outline only, so it never looks like a second hover */
 button:focus { border-color: @wl_accent; }

@@ -136,8 +136,8 @@ local theme = (ok and type(loadedTheme) == "table") and loadedTheme or {
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 hl.config({
     general = {
-        gaps_in  = 2,
-        gaps_out = 2,
+        gaps_in  = 4,
+        gaps_out = 8,
 
         border_size = 2,
 
@@ -157,31 +157,34 @@ hl.config({
     },
 
     decoration = {
-        rounding       = 8,
-        rounding_power = 2,
+        rounding       = 12,
+        rounding_power = 2.5,
 
-        -- Change transparency of focused and unfocused windows
-        active_opacity   = 1.0,
-        inactive_opacity = 1.0,
+        -- Subtle depth: unfocused windows softly recede into frosted glass
+        active_opacity   = 0.98,
+        inactive_opacity = 0.92,
+        dim_inactive     = true,
+        dim_strength     = 0.08,
 
-        -- Soft shadow, per theme (0xAARRGGBB)
+        -- Soft ambient shadow, per theme (0xAARRGGBB)
         shadow = {
             enabled        = true,
-            range          = 18,
+            range          = 24,
             render_power   = 3,
-            offset         = "0 4",
+            offset         = "0 6",
             color          = theme.shadow,
             color_inactive = theme.shadow_inactive,
         },
 
-        -- Frosted glass for translucent bars, menus and popups
+        -- Rich frosted glass for translucent windows, bars, menus and popups
         blur = {
-            enabled   = true,
-            size      = 6,
-            passes    = 3,
-            noise     = 0.02,
-            vibrancy  = 0.17,
-            popups    = true,
+            enabled        = true,
+            size           = 8,
+            passes         = 3,
+            noise          = 0.015,
+            vibrancy       = 0.22,
+            ignore_opacity = true,
+            popups         = true,
         },
     },
 
@@ -332,6 +335,7 @@ hl.bind(mainMod .. " + f", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(wallpaperScript))  -- next wallpaper with transition
+hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(wallpaperScript .. " menu"))  -- pick wallpaper in rofi
 
 -- Screenshots, KDE/Spectacle-style keys. Saved to ~/Pictures/Screenshots + clipboard.
 local shot = os.getenv("HOME") .. "/.config/hypr/screenshot.sh"
@@ -491,8 +495,9 @@ local glassLayers = {
     { name = "glass-rofi",   ns = "^(rofi)$" },
     { name = "glass-swaync", ns = "^(swaync-control-center|swaync-notification-window)$" },
     { name = "glass-osd",    ns = "^(swayosd)$" },
-    { name = "glass-logout", ns = "^(logout_dialog)$" },
+    { name = "glass-logout",   ns = "^(logout_dialog)$" },
     { name = "glass-calendar", ns = "^(alihypr-calendar)$" },
+    { name = "glass-qs",       ns = "^(alihypr-quicksettings)$" },
 }
 for _, l in ipairs(glassLayers) do
     hl.layer_rule({ name = l.name, match = { namespace = l.ns }, blur = true, ignore_alpha = 0.2 })

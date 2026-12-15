@@ -33,6 +33,28 @@ mapfile -t portrait < <(list_images "$dir/portrait" | for_theme)
 [ "${#portrait[@]}" -gt 0 ] || portrait=("${landscape[@]}")
 [ "${#landscape[@]}" -gt 0 ] || { echo "No wallpapers found in $dir" >&2; exit 1; }
 
+if [ "${1:-}" = "menu" ]; then
+  chosen=$(printf '%s\n' "${landscape[@]}" | xargs -n1 basename | sort |
+    rofi -dmenu -i -p "Wallpaper" -theme-str 'window {width: 420px;} listview {lines: 8;}') || exit 0
+  [ -n "$chosen" ] || exit 0
+  chosen_path="$dir/$chosen"
+  [ -f "$chosen_path" ] || exit 1
+  read -r cx cy < <(hyprctl cursorpos 2>/dev/null | tr -d ',' || echo "0 0")
+  hyprctl monitors -j | jq -r '.[] | "\(.name) \(.x) \(.y) \(.focused)"' |
+  while read -r name mx my focused; do
+    pos="center"
+    [ "$focused" = "true" ] && pos="$((cx - mx)),$((cy - my))"
+    awww img -o "$name" "$chosen_path" \
+      --transition-type grow \
+      --transition-pos "$pos" --invert-y \
+      --transition-duration 1.5 \
+      --transition-fps 60 \
+      --transition-bezier .43,1.19,1,.4 &
+  done
+  wait
+  exit 0
+fi
+
 # Pick a random image, avoiding the one already shown on that output.
 pick() {
   local output=$1; shift

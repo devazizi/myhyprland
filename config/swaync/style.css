@@ -1,5 +1,28 @@
-/* swaync: stock layout with Everforest Light or Dark colours.
-   colors.css is a symlink that theme.py points at colors-light.css or
-   colors-dark.css; it only overrides the stock colour variables. */
+/* swaync: modern frosted-glass layout over the stock style + active theme colors. */
 @import url("file:///etc/xdg/swaync/style.css");
 @import url("colors.css");
+
+.control-center {
+  border-radius: 18px;
+  border: 1px solid var(--noti-border-color);
+  padding: 12px;
+}
+
+.notification-row .notification-background .notification {
+  border-radius: 16px;
+  border: 1px solid var(--noti-border-color);
+  padding: 8px;
+}
+
+.notification-row .notification-background .notification .notification-default-action {
+  border-radius: 14px;
+}
+
+.close-button {
+  border-radius: 999px;
+}
+
+.widget-title > button,
+.widget-dnd > switch {
+  border-radius: 999px;
+}
