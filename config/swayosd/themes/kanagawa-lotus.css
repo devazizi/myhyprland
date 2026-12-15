@@ -1,0 +1,6 @@
+/* swayosd palette: Kanagawa Lotus */
+@define-color osd_bg     rgba(242, 236, 188, 0.92);
+@define-color osd_border rgba(77, 105, 155, 0.35);
+@define-color osd_fg     #545464;
+@define-color osd_trough rgba(201, 203, 209, 0.6);
+@define-color osd_accent #4d699b;

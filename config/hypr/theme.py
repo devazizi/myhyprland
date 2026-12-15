@@ -1,23 +1,24 @@
 #!/usr/bin/env python3
-"""Switch the alihypr desktop between Everforest Light and Everforest Dark.
+"""Switch the alihypr desktop between curated dark and light themes.
 
-  theme.py menu      rofi picker (Super+T)
-  theme.py light     switch to light
-  theme.py dark      switch to dark
-  theme.py toggle    switch to the other theme
-  theme.py ensure    make the per-app colour links match the saved theme,
-                     without reloading anything (run at login and by install.py)
-  theme.py current   print the saved theme
+  theme.py menu          rofi picker (Super+T)
+  theme.py <theme-id>    switch to a specific theme (e.g. catppuccin-mocha)
+  theme.py light         switch to everforest-light (or paired light theme)
+  theme.py dark          switch to everforest-dark (or paired dark theme)
+  theme.py toggle        switch between the current theme and its light/dark pair
+  theme.py list          list available theme IDs and names
+  theme.py ensure        make the per-app colour links match the saved theme,
+                         without reloading anything (run at login and by install.py)
+  theme.py current       print the saved theme ID
 
-The choice is saved in ~/.local/state/alihypr/theme. Each themed app has a
-small colour file per theme next to its config (e.g. waybar/colors-dark.css)
-and a relative symlink (waybar/colors.css) that this script points at the
-active one. Hyprland itself reads the state file when its config is loaded.
+The choice is saved in ~/.local/state/alihypr/theme (and light/dark mode in
+~/.local/state/alihypr/theme-mode). Each themed app has a colour file per theme
+under ~/.config/<app>/themes/ and a relative symlink that this script points at
+the active one.
 
-Also switched: GTK (adw-gtk3 / adw-gtk3-dark and the freedesktop colour
-scheme, which kitty and Vim follow), KDE/Qt colours for Dolphin and other Qt
-apps (if plasma-apply-colorscheme exists), the running tmux server, and the
-wallpaper (wallpaper.sh picks images tagged for the theme).
+Also switched: Hyprland borders/shadows, Kitty (live SIGUSR1 reload), tmux,
+GTK (adw-gtk3 / adw-gtk3-dark and freedesktop color-scheme), KDE/Qt colours,
+waybar, rofi, swaync, swayosd, wlogout, hyprlock, and the wallpaper.
 """
 
 from __future__ import annotations
@@ -28,21 +29,33 @@ import subprocess
 import sys
 from pathlib import Path
 
+# Allow importing sibling palettes.py even when invoked via ~/.config/hypr/theme.py
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from palettes import THEME_BY_ID, THEMES, Theme  # noqa: E402
+
 HOME = Path.home()
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config"))
 STATE_DIR = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local" / "state")) / "alihypr"
 STATE = STATE_DIR / "theme"
+MODE_STATE = STATE_DIR / "theme-mode"
 KDE_LIGHT_STATE = STATE_DIR / "kde-light-scheme"
-THEMES = ("light", "dark")
 
-# (config dir, link name, target pattern): link -> pattern.format(theme)
+ALIASES = {
+    "light": "everforest-light",
+    "dark": "everforest-dark",
+}
+
+# (config dir, link name, target pattern): link -> pattern.format(id=theme.id)
 LINKS = [
-    (CONFIG / "waybar", "colors.css", "colors-{}.css"),
-    (CONFIG / "rofi", "colors.rasi", "colors-{}.rasi"),
-    (CONFIG / "swaync", "colors.css", "colors-{}.css"),
-    (CONFIG / "swayosd", "colors.css", "colors-{}.css"),
-    (CONFIG / "wlogout", "theme.css", "theme-{}.css"),
-    (CONFIG / "hypr", "hyprlock-colors.conf", "hyprlock-colors-{}.conf"),
+    (CONFIG / "waybar", "colors.css", "themes/{id}.css"),
+    (CONFIG / "rofi", "colors.rasi", "themes/{id}.rasi"),
+    (CONFIG / "swaync", "colors.css", "themes/{id}.css"),
+    (CONFIG / "swayosd", "colors.css", "themes/{id}.css"),
+    (CONFIG / "wlogout", "theme.css", "themes/{id}.css"),
+    (CONFIG / "hypr", "hyprlock-colors.conf", "themes/{id}-hyprlock.conf"),
+    (CONFIG / "hypr", "hyprland-colors.lua", "themes/{id}-hyprland.lua"),
+    (CONFIG / "kitty", "current-theme.conf", "themes/{id}.conf"),
+    (CONFIG / "tmux", "colors.conf", "themes/{id}.conf"),
 ]
 
 GTK_THEME = {"light": "adw-gtk3", "dark": "adw-gtk3-dark"}
@@ -70,18 +83,23 @@ def running(name: str) -> bool:
     return subprocess.run(["pgrep", "-x", name], capture_output=True).returncode == 0
 
 
-def saved_theme() -> str:
+def resolve_theme(name: str) -> Theme | None:
+    key = ALIASES.get(name, name)
+    return THEME_BY_ID.get(key)
+
+
+def saved_theme() -> Theme:
     try:
-        t = STATE.read_text().strip()
+        raw = STATE.read_text().strip()
     except FileNotFoundError:
-        return "light"
-    return t if t in THEMES else "light"
+        return THEME_BY_ID["everforest-light"]
+    return resolve_theme(raw) or THEME_BY_ID["everforest-light"]
 
 
-def link_colors(theme: str) -> None:
+def link_colors(theme: Theme) -> None:
     """Point every app's colour link at the theme's file (atomic replace)."""
     for directory, name, pattern in LINKS:
-        target = pattern.format(theme)
+        target = pattern.format(id=theme.id)
         if not (directory / target).exists():
             log(f"missing {directory / target}; run install.py --apply")
             continue
@@ -90,13 +108,13 @@ def link_colors(theme: str) -> None:
             raise SystemExit(f"theme: {link} is a regular file, refusing to replace it")
         tmp = directory / f".{name}.tmp"
         tmp.unlink(missing_ok=True)
-        tmp.symlink_to(target)  # relative: sibling file in the same directory
+        tmp.symlink_to(target)  # relative: sibling or child under the same directory
         os.replace(tmp, link)
 
 
-def set_desktop_scheme(theme: str) -> None:
-    run("gsettings", "set", "org.gnome.desktop.interface", "gtk-theme", GTK_THEME[theme], check=True)
-    run("gsettings", "set", "org.gnome.desktop.interface", "color-scheme", COLOR_SCHEME[theme], check=True)
+def set_desktop_scheme(mode: str) -> None:
+    run("gsettings", "set", "org.gnome.desktop.interface", "gtk-theme", GTK_THEME[mode], check=True)
+    run("gsettings", "set", "org.gnome.desktop.interface", "color-scheme", COLOR_SCHEME[mode], check=True)
 
     # Qt/KDE apps (Dolphin, ...). Remember the light scheme in use so going
     # back to light restores it instead of a hard-coded default.
@@ -109,7 +127,7 @@ def set_desktop_scheme(theme: str) -> None:
             if line.startswith("ColorScheme="):
                 current = line.split("=", 1)[1].strip()
                 break
-    if theme == "dark":
+    if mode == "dark":
         if current and current != KDE_DARK_SCHEME:
             KDE_LIGHT_STATE.write_text(current + "\n")
         scheme = KDE_DARK_SCHEME
@@ -119,7 +137,7 @@ def set_desktop_scheme(theme: str) -> None:
         run("plasma-apply-colorscheme", scheme, check=True)
 
 
-def reload_apps(theme: str) -> None:
+def reload_apps(theme: Theme) -> None:
     run("hyprctl", "reload", check=True)
     if running("waybar"):
         run("pkill", "-SIGUSR2", "-x", "waybar")
@@ -130,9 +148,11 @@ def reload_apps(theme: str) -> None:
         # so it stays in the session, not as a child of this script.
         run("pkill", "-x", "swayosd-server")
         run("hyprctl", "dispatch", 'hl.dsp.exec_cmd("swayosd-server")')
+    if running("kitty"):
+        run("pkill", "-SIGUSR1", "-x", "kitty")
     # The tmux server's process is named "tmux: server", so ask tmux itself.
     if shutil.which("tmux") and run("tmux", "list-sessions").returncode == 0:
-        run("tmux", "set", "-g", "@theme", theme)
+        run("tmux", "set", "-g", "@theme", theme.mode)
         run("tmux", "source-file", str(CONFIG / "tmux" / "tmux.conf"))
     wallpaper = CONFIG / "hypr" / "wallpaper.sh"
     if wallpaper.exists() and running("awww-daemon"):
@@ -140,45 +160,62 @@ def reload_apps(theme: str) -> None:
                          start_new_session=True)
 
 
-def apply(theme: str) -> None:
+def apply(theme: Theme) -> None:
     STATE_DIR.mkdir(parents=True, exist_ok=True)
-    STATE.write_text(theme + "\n")
+    STATE.write_text(theme.id + "\n")
+    MODE_STATE.write_text(theme.mode + "\n")
     link_colors(theme)
-    set_desktop_scheme(theme)
+    set_desktop_scheme(theme.mode)
     reload_apps(theme)
     run("notify-send", "-a", "Theme", "-i",
-        "weather-clear-night" if theme == "dark" else "weather-clear",
-        "Theme", f"Everforest {theme.capitalize()}")
+        "weather-clear-night" if theme.mode == "dark" else "weather-clear",
+        "Theme", f"{theme.name} ({theme.mode})")
 
 
 def menu() -> None:
     current = saved_theme()
-    options = [("light", "󰖨  Light"), ("dark", "󰖔  Dark")]
-    lines = [f"{label}{'   (current)' if key == current else ''}" for key, label in options]
+    selected_idx = next((i for i, t in enumerate(THEMES) if t.id == current.id), 0)
+    lines = []
+    for t in THEMES:
+        icon = "󰖔" if t.mode == "dark" else "󰖨"
+        badge = "Dark" if t.mode == "dark" else "Light"
+        marker = "   ●" if t.id == current.id else ""
+        lines.append(f"{icon}  {t.name:<20} [{badge}]{marker}")
+
+    visible_lines = min(len(THEMES), 12)
     res = subprocess.run(
         ["rofi", "-dmenu", "-i", "-p", "Theme", "-format", "i",
-         "-selected-row", str(THEMES.index(current)),
-         "-theme-str", "window {width: 320px;} listview {lines: 2;}"],
+         "-selected-row", str(selected_idx),
+         "-theme-str", f"window {{width: 420px;}} listview {{lines: {visible_lines};}}"],
         input="\n".join(lines) + "\n", capture_output=True, text=True)
     if res.returncode != 0 or not res.stdout.strip():
         return  # cancelled
-    choice = options[int(res.stdout.strip())][0]
-    if choice != current:
+    choice = THEMES[int(res.stdout.strip())]
+    if choice.id != current.id:
         apply(choice)
 
 
 def main(argv: list[str]) -> int:
     cmd = argv[1] if len(argv) > 1 else "menu"
-    if cmd in THEMES:
-        apply(cmd)
-    elif cmd == "toggle":
-        apply("dark" if saved_theme() == "light" else "light")
-    elif cmd == "ensure":
-        link_colors(saved_theme())
-    elif cmd == "current":
-        print(saved_theme())
-    elif cmd == "menu":
+    if cmd == "menu":
         menu()
+    elif cmd == "list":
+        cur = saved_theme().id
+        for t in THEMES:
+            mark = "*" if t.id == cur else " "
+            print(f"{mark} {t.id:<20} {t.mode:<6} {t.name}")
+    elif cmd == "toggle":
+        cur = saved_theme()
+        apply(THEME_BY_ID[cur.pair])
+    elif cmd == "ensure":
+        cur = saved_theme()
+        STATE_DIR.mkdir(parents=True, exist_ok=True)
+        MODE_STATE.write_text(cur.mode + "\n")
+        link_colors(cur)
+    elif cmd == "current":
+        print(saved_theme().id)
+    elif (target := resolve_theme(cmd)) is not None:
+        apply(target)
     else:
         print(__doc__, file=sys.stderr)
         return 2

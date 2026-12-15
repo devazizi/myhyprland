@@ -1,0 +1,6 @@
+/* swayosd palette: Tokyo Night Day */
+@define-color osd_bg     rgba(225, 226, 231, 0.92);
+@define-color osd_border rgba(46, 125, 233, 0.35);
+@define-color osd_fg     #3760bf;
+@define-color osd_trough rgba(168, 174, 203, 0.6);
+@define-color osd_accent #2e7de9;

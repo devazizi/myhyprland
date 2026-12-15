@@ -1,0 +1,15 @@
+/* rofi palette: Kanagawa Wave */
+* {
+  base:        #1f1f28;
+  glass:       #1f1f28d9;
+  mantle:      #2a2a37;
+  surface0:    #363646;
+  surface1:    #54546d;
+  text:        #dcd7ba;
+  subtext:     #727169;
+  mauve:       #7e9cd8;
+  blue:        #7e9cd8;
+  red:         #e46876;
+  border-soft: #7e9cd855;
+  input-bg:    #363646cc;
+}

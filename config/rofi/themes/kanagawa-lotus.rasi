@@ -1,0 +1,15 @@
+/* rofi palette: Kanagawa Lotus */
+* {
+  base:        #f2ecbc;
+  glass:       #f2ecbcd9;
+  mantle:      #e7dba0;
+  surface0:    #dcd5ac;
+  surface1:    #c9cbd1;
+  text:        #545464;
+  subtext:     #8a8980;
+  mauve:       #4d699b;
+  blue:        #4d699b;
+  red:         #c84053;
+  border-soft: #4d699b55;
+  input-bg:    #dcd5accc;
+}

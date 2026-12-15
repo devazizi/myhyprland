@@ -1,0 +1,6 @@
+/* swayosd palette: Kanagawa Wave */
+@define-color osd_bg     rgba(31, 31, 40, 0.88);
+@define-color osd_border rgba(126, 156, 216, 0.35);
+@define-color osd_fg     #dcd7ba;
+@define-color osd_trough rgba(84, 84, 109, 0.6);
+@define-color osd_accent #7e9cd8;

@@ -1,0 +1,21 @@
+/* wlogout palette: Kanagawa Lotus */
+@define-color wl_window        rgba(242, 236, 188, 0.55);
+@define-color wl_fg            #545464;
+@define-color wl_button        rgba(231, 219, 160, 0.85);
+@define-color wl_border        rgba(201, 203, 209, 0.7);
+@define-color wl_accent        #4d699b;
+@define-color wl_hover         rgba(77, 105, 155, 0.92);
+@define-color wl_on_accent     #f2ecbc;
+@define-color wl_danger        rgba(200, 64, 83, 0.92);
+@define-color wl_danger_border #c84053;
+
+#lock     { background-image: image(url("../icons/lock-day-fg.png")); }
+#logout   { background-image: image(url("../icons/logout-day-fg.png")); }
+#suspend  { background-image: image(url("../icons/suspend-day-fg.png")); }
+#reboot   { background-image: image(url("../icons/reboot-day-fg.png")); }
+#shutdown { background-image: image(url("../icons/shutdown-day-fg.png")); }
+#lock:hover     { background-image: image(url("../icons/lock-day-bg.png")); }
+#logout:hover   { background-image: image(url("../icons/logout-day-bg.png")); }
+#suspend:hover  { background-image: image(url("../icons/suspend-day-bg.png")); }
+#reboot:hover   { background-image: image(url("../icons/reboot-day-bg.png")); }
+#shutdown:hover { background-image: image(url("../icons/shutdown-day-bg.png")); }

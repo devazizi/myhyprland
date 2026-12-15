@@ -242,9 +242,11 @@ def selftest() -> None:
 # Popup (GTK4 + layer shell)
 # --------------------------------------------------------------------------
 def theme_colors() -> dict[str, str]:
-    theme_file = STATE_DIR / "theme"
-    theme = theme_file.read_text().strip() if theme_file.exists() else "light"
-    css = WAYBAR_DIR / f"colors-{theme}.css"
+    css = WAYBAR_DIR / "colors.css"
+    if not css.exists():
+        theme_file = STATE_DIR / "theme"
+        theme = theme_file.read_text().strip() if theme_file.exists() else "light"
+        css = WAYBAR_DIR / f"colors-{theme}.css"
     if not css.exists():
         css = WAYBAR_DIR / "colors-light.css"
     return dict(re.findall(r"@define-color\s+(\w+)\s+(#[0-9a-fA-F]{6})", css.read_text()))

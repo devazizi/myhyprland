@@ -1,0 +1,6 @@
+/* swayosd palette: Gruvbox Light */
+@define-color osd_bg     rgba(251, 241, 199, 0.92);
+@define-color osd_border rgba(181, 118, 20, 0.35);
+@define-color osd_fg     #3c3836;
+@define-color osd_trough rgba(213, 196, 161, 0.6);
+@define-color osd_accent #b57614;

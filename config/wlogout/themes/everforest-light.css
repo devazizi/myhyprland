@@ -1,0 +1,21 @@
+/* wlogout palette: Everforest Light */
+@define-color wl_window        rgba(253, 246, 227, 0.55);
+@define-color wl_fg            #5c6a72;
+@define-color wl_button        rgba(239, 235, 212, 0.85);
+@define-color wl_border        rgba(189, 195, 175, 0.7);
+@define-color wl_accent        #35a77c;
+@define-color wl_hover         rgba(53, 167, 124, 0.92);
+@define-color wl_on_accent     #fdf6e3;
+@define-color wl_danger        rgba(248, 85, 82, 0.92);
+@define-color wl_danger_border #f85552;
+
+#lock     { background-image: image(url("../icons/lock-day-fg.png")); }
+#logout   { background-image: image(url("../icons/logout-day-fg.png")); }
+#suspend  { background-image: image(url("../icons/suspend-day-fg.png")); }
+#reboot   { background-image: image(url("../icons/reboot-day-fg.png")); }
+#shutdown { background-image: image(url("../icons/shutdown-day-fg.png")); }
+#lock:hover     { background-image: image(url("../icons/lock-day-bg.png")); }
+#logout:hover   { background-image: image(url("../icons/logout-day-bg.png")); }
+#suspend:hover  { background-image: image(url("../icons/suspend-day-bg.png")); }
+#reboot:hover   { background-image: image(url("../icons/reboot-day-bg.png")); }
+#shutdown:hover { background-image: image(url("../icons/shutdown-day-bg.png")); }

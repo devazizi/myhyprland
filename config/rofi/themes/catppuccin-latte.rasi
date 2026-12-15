@@ -1,0 +1,15 @@
+/* rofi palette: Catppuccin Latte */
+* {
+  base:        #eff1f5;
+  glass:       #eff1f5d9;
+  mantle:      #e6e9ef;
+  surface0:    #ccd0da;
+  surface1:    #bcc0cc;
+  text:        #4c4f69;
+  subtext:     #8c8fa1;
+  mauve:       #8839ef;
+  blue:        #1e66f5;
+  red:         #d20f39;
+  border-soft: #8839ef55;
+  input-bg:    #ccd0dacc;
+}

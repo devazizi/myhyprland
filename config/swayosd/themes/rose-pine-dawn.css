@@ -1,0 +1,6 @@
+/* swayosd palette: Rosé Pine Dawn */
+@define-color osd_bg     rgba(250, 244, 237, 0.92);
+@define-color osd_border rgba(215, 130, 126, 0.35);
+@define-color osd_fg     #575279;
+@define-color osd_trough rgba(223, 218, 217, 0.6);
+@define-color osd_accent #d7827e;

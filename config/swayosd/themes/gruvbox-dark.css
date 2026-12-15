@@ -1,0 +1,6 @@
+/* swayosd palette: Gruvbox Dark */
+@define-color osd_bg     rgba(40, 40, 40, 0.88);
+@define-color osd_border rgba(250, 189, 47, 0.35);
+@define-color osd_fg     #ebdbb2;
+@define-color osd_trough rgba(80, 73, 69, 0.6);
+@define-color osd_accent #fabd2f;

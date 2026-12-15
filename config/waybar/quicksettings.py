@@ -63,9 +63,11 @@ PROFILE_NAMES = {"power-saver": "Power Saver", "balanced": "Balanced", "performa
 
 
 def theme_colors() -> dict[str, str]:
-    theme_file = STATE_DIR / "theme"
-    theme = theme_file.read_text().strip() if theme_file.exists() else "light"
-    css = WAYBAR_DIR / f"colors-{theme}.css"
+    css = WAYBAR_DIR / "colors.css"
+    if not css.exists():
+        theme_file = STATE_DIR / "theme"
+        theme = theme_file.read_text().strip() if theme_file.exists() else "light"
+        css = WAYBAR_DIR / f"colors-{theme}.css"
     if not css.exists():
         css = WAYBAR_DIR / "colors-light.css"
     return dict(re.findall(r"@define-color\s+(\w+)\s+(#[0-9a-fA-F]{6})", css.read_text()))
@@ -556,8 +558,12 @@ def main() -> int:
                 self.t_night.set_state(on, "On" if on else "Off")
             self.sh([str(HYPR_DIR / "nightlight.sh"), "status"], night)
 
+            mode_file = STATE_DIR / "theme-mode"
             theme_file = STATE_DIR / "theme"
-            dark = theme_file.exists() and theme_file.read_text().strip() == "dark"
+            if mode_file.exists():
+                dark = mode_file.read_text().strip() == "dark"
+            else:
+                dark = theme_file.exists() and "dark" in theme_file.read_text().strip()
             self.t_dark.set_state(dark, "On" if dark else "Off")
 
             def dnd(ok, out):

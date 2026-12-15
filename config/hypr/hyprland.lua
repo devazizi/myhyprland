@@ -112,34 +112,26 @@ hl.env("HYPRCURSOR_THEME", "Bibata-Modern-Classic")
 ---- LOOK AND FEEL ----
 -----------------------
 
--- Light/dark theme: theme.py writes "light" or "dark" to this file and
--- runs `hyprctl reload`, which re-evaluates this config.
+-- Theme palette: theme.py points ~/.config/hypr/hyprland-colors.lua at the
+-- active theme's Lua table and runs `hyprctl reload`, which re-evaluates this.
+local themeColorsFile = os.getenv("HOME") .. "/.config/hypr/hyprland-colors.lua"
 local themeFile = os.getenv("HOME") .. "/.local/state/alihypr/theme"
 local function currentTheme()
     local f = io.open(themeFile, "r")
-    if not f then return "light" end
+    if not f then return "everforest-light" end
     local t = f:read("l")
     f:close()
-    return (t == "dark") and "dark" or "light"
+    return t or "everforest-light"
 end
 
-local palettes = {
-    -- Everforest Light: aqua -> green border, soft warm shadow
-    light = {
-        border_active   = { "rgba(35a77cee)", "rgba(8da101ee)" },
-        border_inactive = "rgba(bdc3af66)",
-        shadow          = 0x2a4f5b62,
-        shadow_inactive = 0x124f5b62,
-    },
-    -- Everforest Dark: brighter aqua -> green border, deeper shadow
-    dark = {
-        border_active   = { "rgba(83c092ee)", "rgba(a7c080ee)" },
-        border_inactive = "rgba(4f585e99)",
-        shadow          = 0x66000000,
-        shadow_inactive = 0x33000000,
-    },
+local ok, loadedTheme = pcall(dofile, themeColorsFile)
+local theme = (ok and type(loadedTheme) == "table") and loadedTheme or {
+    -- Fallback Everforest Light palette if hyprland-colors.lua is not yet linked
+    border_active   = { "rgba(35a77cee)", "rgba(8da101ee)" },
+    border_inactive = "rgba(bdc3af66)",
+    shadow          = 0x2a4f5b62,
+    shadow_inactive = 0x124f5b62,
 }
-local theme = palettes[currentTheme()]
 
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 hl.config({

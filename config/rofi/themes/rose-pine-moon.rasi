@@ -1,0 +1,15 @@
+/* rofi palette: Rosé Pine Moon */
+* {
+  base:        #232136;
+  glass:       #232136d9;
+  mantle:      #2a273f;
+  surface0:    #393552;
+  surface1:    #44415a;
+  text:        #e0def4;
+  subtext:     #6e6a86;
+  mauve:       #ea9a97;
+  blue:        #3e8fb0;
+  red:         #eb6f92;
+  border-soft: #ea9a9755;
+  input-bg:    #393552cc;
+}

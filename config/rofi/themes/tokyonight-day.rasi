@@ -1,0 +1,15 @@
+/* rofi palette: Tokyo Night Day */
+* {
+  base:        #e1e2e7;
+  glass:       #e1e2e7d9;
+  mantle:      #d5d6db;
+  surface0:    #c4c8da;
+  surface1:    #a8aecb;
+  text:        #3760bf;
+  subtext:     #848cb5;
+  mauve:       #2e7de9;
+  blue:        #2e7de9;
+  red:         #f52a65;
+  border-soft: #2e7de955;
+  input-bg:    #c4c8dacc;
+}

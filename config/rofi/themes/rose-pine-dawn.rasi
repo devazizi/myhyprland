@@ -1,0 +1,15 @@
+/* rofi palette: Rosé Pine Dawn */
+* {
+  base:        #faf4ed;
+  glass:       #faf4edd9;
+  mantle:      #fffaf3;
+  surface0:    #f2e9e1;
+  surface1:    #dfdad9;
+  text:        #575279;
+  subtext:     #9893a5;
+  mauve:       #d7827e;
+  blue:        #286983;
+  red:         #b4637a;
+  border-soft: #d7827e55;
+  input-bg:    #f2e9e1cc;
+}

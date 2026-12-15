@@ -1,0 +1,6 @@
+/* swayosd palette: Catppuccin Latte */
+@define-color osd_bg     rgba(239, 241, 245, 0.92);
+@define-color osd_border rgba(136, 57, 239, 0.35);
+@define-color osd_fg     #4c4f69;
+@define-color osd_trough rgba(188, 192, 204, 0.6);
+@define-color osd_accent #8839ef;

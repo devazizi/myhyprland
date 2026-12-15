@@ -1,0 +1,17 @@
+/* swaync palette: Gruvbox Light */
+:root {
+  --cc-bg: rgba(251, 241, 199, 0.90);
+  --noti-border-color: rgba(181, 118, 20, 0.28);
+  --noti-bg: 242, 229, 188;
+  --noti-bg-alpha: 0.92;
+  --noti-bg-darker: rgb(235, 219, 178);
+  --noti-bg-hover: rgb(235, 219, 178);
+  --noti-bg-focus: rgba(213, 196, 161, 0.8);
+  --noti-close-bg: rgb(213, 196, 161);
+  --noti-close-bg-hover: rgb(146, 131, 116);
+  --text-color: rgb(60, 56, 54);
+  --text-color-disabled: rgb(146, 131, 116);
+  --bg-selected: rgb(181, 118, 20);
+  --notification-shadow: 0 0 0 1px rgba(0, 0, 0, 0.10),
+    0 1px 3px 1px rgba(0, 0, 0, 0.14), 0 2px 6px 2px rgba(0, 0, 0, 0.08);
+}

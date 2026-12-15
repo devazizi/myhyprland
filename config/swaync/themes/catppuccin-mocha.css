@@ -1,0 +1,17 @@
+/* swaync palette: Catppuccin Mocha */
+:root {
+  --cc-bg: rgba(30, 30, 46, 0.82);
+  --noti-border-color: rgba(203, 166, 247, 0.28);
+  --noti-bg: 24, 24, 37;
+  --noti-bg-alpha: 0.86;
+  --noti-bg-darker: rgb(49, 50, 68);
+  --noti-bg-hover: rgb(49, 50, 68);
+  --noti-bg-focus: rgba(69, 71, 90, 0.8);
+  --noti-close-bg: rgb(69, 71, 90);
+  --noti-close-bg-hover: rgb(127, 132, 156);
+  --text-color: rgb(205, 214, 244);
+  --text-color-disabled: rgb(127, 132, 156);
+  --bg-selected: rgb(203, 166, 247);
+  --notification-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25),
+    0 1px 3px 1px rgba(0, 0, 0, 0.30), 0 2px 6px 2px rgba(0, 0, 0, 0.20);
+}

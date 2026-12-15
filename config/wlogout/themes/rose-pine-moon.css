@@ -1,0 +1,21 @@
+/* wlogout palette: Rosé Pine Moon */
+@define-color wl_window        rgba(35, 33, 54, 0.60);
+@define-color wl_fg            #e0def4;
+@define-color wl_button        rgba(42, 39, 63, 0.85);
+@define-color wl_border        rgba(68, 65, 90, 0.7);
+@define-color wl_accent        #ea9a97;
+@define-color wl_hover         rgba(234, 154, 151, 0.92);
+@define-color wl_on_accent     #232136;
+@define-color wl_danger        rgba(235, 111, 146, 0.92);
+@define-color wl_danger_border #eb6f92;
+
+#lock     { background-image: image(url("../icons/lock-night-fg.png")); }
+#logout   { background-image: image(url("../icons/logout-night-fg.png")); }
+#suspend  { background-image: image(url("../icons/suspend-night-fg.png")); }
+#reboot   { background-image: image(url("../icons/reboot-night-fg.png")); }
+#shutdown { background-image: image(url("../icons/shutdown-night-fg.png")); }
+#lock:hover     { background-image: image(url("../icons/lock-night-bg.png")); }
+#logout:hover   { background-image: image(url("../icons/logout-night-bg.png")); }
+#suspend:hover  { background-image: image(url("../icons/suspend-night-bg.png")); }
+#reboot:hover   { background-image: image(url("../icons/reboot-night-bg.png")); }
+#shutdown:hover { background-image: image(url("../icons/shutdown-night-bg.png")); }

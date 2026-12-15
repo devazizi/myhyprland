@@ -1,0 +1,17 @@
+/* swaync palette: Catppuccin Latte */
+:root {
+  --cc-bg: rgba(239, 241, 245, 0.90);
+  --noti-border-color: rgba(136, 57, 239, 0.28);
+  --noti-bg: 230, 233, 239;
+  --noti-bg-alpha: 0.92;
+  --noti-bg-darker: rgb(204, 208, 218);
+  --noti-bg-hover: rgb(204, 208, 218);
+  --noti-bg-focus: rgba(188, 192, 204, 0.8);
+  --noti-close-bg: rgb(188, 192, 204);
+  --noti-close-bg-hover: rgb(140, 143, 161);
+  --text-color: rgb(76, 79, 105);
+  --text-color-disabled: rgb(140, 143, 161);
+  --bg-selected: rgb(136, 57, 239);
+  --notification-shadow: 0 0 0 1px rgba(0, 0, 0, 0.10),
+    0 1px 3px 1px rgba(0, 0, 0, 0.14), 0 2px 6px 2px rgba(0, 0, 0, 0.08);
+}

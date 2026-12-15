@@ -20,7 +20,9 @@ list_images() {
     ! -iname 'lock*' 2>/dev/null || true
 }
 
-theme=$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/alihypr/theme" 2>/dev/null || echo light)
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/alihypr"
+theme=$(cat "$state_dir/theme-mode" 2>/dev/null || cat "$state_dir/theme" 2>/dev/null || echo light)
+[ "$theme" = dark ] || theme=light
 other=light; [ "$theme" = light ] && other=dark
 # Drop images tagged with the other theme.
 for_theme() { grep -viE -- "-${other}([.-]|$)" || true; }
