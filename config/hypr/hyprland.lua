@@ -32,7 +32,7 @@ require("workspaces")
 
 -- Set programs that you use
 local terminal = "kitty"
-local fileManager = "dolphin"
+local fileManager = "thunar"
 local menu = "rofi -show drun"
 local wallpaperScript = os.getenv("HOME") .. "/.config/hypr/wallpaper.sh"
 local themeScript = os.getenv("HOME") .. "/.config/hypr/theme.py"

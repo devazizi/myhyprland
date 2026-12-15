@@ -24,7 +24,7 @@ libnotify
 
 # Terminal, file manager, display layout
 kitty
-dolphin
+thunar
 nwg-displays
 
 # Wallpaper, clipboard, screenshots
