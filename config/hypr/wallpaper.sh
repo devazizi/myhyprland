@@ -21,6 +21,30 @@ list_images() {
 }
 
 state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/alihypr"
+
+if [ "${1:-}" = "watch" ]; then
+  interval="${2:-600}"
+  mkdir -p "$state_dir"
+  pidfile="$state_dir/wallpaper-watch.pid"
+  if [ -f "$pidfile" ]; then
+    old_pid=$(cat "$pidfile" 2>/dev/null || true)
+    if [ -n "$old_pid" ] && [ "$old_pid" != "$$" ] && kill -0 "$old_pid" 2>/dev/null; then
+      kill "$old_pid" 2>/dev/null || true
+    fi
+  fi
+  echo "$$" > "$pidfile"
+  trap 'rm -f "$pidfile"' EXIT
+
+  # Set an initial wallpaper immediately, then rotate every $interval seconds.
+  "$0" || true
+  while pgrep -x awww-daemon >/dev/null 2>&1; do
+    sleep "$interval"
+    pgrep -x awww-daemon >/dev/null 2>&1 || break
+    "$0" || true
+  done
+  exit 0
+fi
+
 theme=$(cat "$state_dir/theme-mode" 2>/dev/null || cat "$state_dir/theme" 2>/dev/null || echo light)
 [ "$theme" = dark ] || theme=light
 other=light; [ "$theme" = light ] && other=dark

@@ -73,7 +73,7 @@ hl.on("hyprland.start", function ()
   -- Only one instance: a second hyprsunset exits and races the first.
   hl.exec_cmd("hyprsunset")
   hl.exec_cmd("hypridle")  -- dim/lock/screen-off/suspend: ~/.config/hypr/hypridle.conf
-  hl.exec_cmd("sleep 1 && " .. wallpaperScript)
+  hl.exec_cmd("sleep 1 && " .. wallpaperScript .. " watch 600")
 end)
 
 
