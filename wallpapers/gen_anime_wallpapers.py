@@ -1,14 +1,17 @@
-"""Generate 4K anime-scenery wallpapers (landscape + portrait, light + dark).
+"""Generate 4K anime-scenery wallpapers for cars, soldiers, and nature.
 
 Combines crisp SVG vector art (rendered via rsvg-convert) with Pillow
-atmospheric bloom, cel-shaded cloud highlights, drifting petals, and grain.
+atmospheric bloom, cel-shaded clouds, glow effects, petals/sparks, and grain.
 
-Scenes:
-  - anime-shrine: Torii gate overlooking the sea/valley with cumulus clouds or comet sky
-  - anime-street: Utility poles, power lines, and railway crossing at golden hour or night
-  - anime-sakura: Framing cherry blossom branches and distant Mt. Fuji (day & yozakura)
+Scenes (each in light & dark, landscape 3840x2160 & portrait 2160x3840):
+  - anime-cars-1:     JDM sports coupe on a mountain/coastal pass
+  - anime-cars-2:     Cyberpunk/expressway supercar under city skyline
+  - anime-soldiers-1: Tactical anime squad silhouette on a misty ridge
+  - anime-soldiers-2: Lone futuristic sentinel overlooking a valley & orbital ring
+  - anime-nature-1:   Shinkai/Ghibli valley, river, waterfall & cumulus/comet sky
+  - anime-nature-2:   Mt. Fuji & sakura blossoms over a calm lake (day & yozakura)
 
-Usage: python gen_anime_wallpapers.py OUT_DIR [shrine|street|sakura|all]
+Usage: python gen_anime_wallpapers.py OUT_DIR [cars-1|cars-2|soldiers-1|soldiers-2|nature-1|nature-2|all]
 Requires: Pillow, rsvg-convert
 """
 from __future__ import annotations
@@ -22,7 +25,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter
 
-SEED = 108
+SEED = 202
 
 
 def render_svg(svg: str, w: int, h: int) -> Image.Image:
@@ -42,7 +45,7 @@ def render_svg(svg: str, w: int, h: int) -> Image.Image:
         png_path.unlink(missing_ok=True)
 
 
-def add_bloom(img: Image.Image, radius: float, strength: float = 0.25) -> Image.Image:
+def add_bloom(img: Image.Image, radius: float, strength: float = 0.24) -> Image.Image:
     glow = img.convert("RGB").filter(ImageFilter.GaussianBlur(radius))
     return Image.blend(img.convert("RGB"), glow, strength).convert("RGBA")
 
@@ -56,10 +59,9 @@ def save_jpg(img: Image.Image, out: Path) -> None:
 
 
 def cloud_svg(cx: float, cy: float, scale: float, light_col: str, mid_col: str, shadow_col: str) -> str:
-    # Layered cel-shaded cumulus cloud puffs
     puffs = [
-        (-130, 35, 78), (-60, -10, 95), (25, -45, 110),
-        (115, -5, 90), (175, 42, 70), (0, 48, 125),
+        (-135, 35, 78), (-65, -12, 95), (25, -48, 112),
+        (115, -6, 90), (178, 42, 70), (0, 48, 125),
     ]
     parts = [f'<g transform="translate({cx},{cy}) scale({scale})">']
     for dx, dy, r in puffs:
@@ -72,181 +74,250 @@ def cloud_svg(cx: float, cy: float, scale: float, light_col: str, mid_col: str, 
     return "\n".join(parts)
 
 
-def sakura_petals(img: Image.Image, count: int, rng: random.Random, color: tuple[int, int, int], alpha_range: tuple[int, int]) -> Image.Image:
+def stars_svg(w: int, h_max: float, count: int, rng: random.Random, m: int) -> str:
+    dots = []
+    for _ in range(count):
+        sx, sy = rng.uniform(0, w), rng.uniform(0, h_max)
+        sr = rng.uniform(0.8, 2.2) * m / 2160
+        dots.append(f'<circle cx="{sx:.1f}" cy="{sy:.1f}" r="{sr:.1f}" fill="#ffffff" opacity="{rng.uniform(0.35, 0.95):.2f}"/>')
+    return "\n".join(dots)
+
+
+def particles(img: Image.Image, count: int, rng: random.Random, color: tuple[int, int, int], alpha_range: tuple[int, int], petal: bool = True) -> Image.Image:
     w, h = img.size
     m = min(w, h)
     layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
     for _ in range(count):
-        px = rng.uniform(0, w)
-        py = rng.uniform(0, h)
-        sz = rng.uniform(0.005, 0.013) * m
-        ang = rng.uniform(0, math.tau)
-        ca, sa = math.cos(ang), math.sin(ang)
-        pts = []
-        for lx, ly in ((0, -sz), (sz * 0.65, -sz * 0.15), (0, sz * 0.9), (-sz * 0.65, -sz * 0.15)):
-            pts.append((px + lx * ca - ly * sa, py + lx * sa + ly * ca))
-        d.polygon(pts, fill=color + (rng.randint(*alpha_range),))
+        px, py = rng.uniform(0, w), rng.uniform(0, h)
+        sz = rng.uniform(0.004, 0.011) * m
+        if petal:
+            ang = rng.uniform(0, math.tau)
+            ca, sa = math.cos(ang), math.sin(ang)
+            pts = [(px + lx * ca - ly * sa, py + lx * sa + ly * ca)
+                   for lx, ly in ((0, -sz), (sz * 0.65, -sz * 0.15), (0, sz * 0.9), (-sz * 0.65, -sz * 0.15))]
+            d.polygon(pts, fill=color + (rng.randint(*alpha_range),))
+        else:
+            d.ellipse((px - sz * 0.4, py - sz * 0.4, px + sz * 0.4, py + sz * 0.4), fill=color + (rng.randint(*alpha_range),))
     return Image.alpha_composite(img, layer)
 
 
+def sports_car_svg(cx: float, cy: float, s: float, body: str, shade: str, glass: str, light_beam: str, tail_col: str, dark: bool) -> str:
+    glow = ""
+    if dark:
+        glow = (
+            f'<polygon points="{s*0.92},{-s*0.10} {s*2.6},{s*0.18} {s*2.6},{-s*0.30}" fill="{light_beam}" opacity="0.22"/>'
+            f'<circle cx="{-s*0.96}" cy="{-s*0.13}" r="{s*0.16}" fill="{tail_col}" opacity="0.32"/>'
+        )
+    return f"""<g transform="translate({cx},{cy})">
+  {glow}
+  <!-- Ground shadow -->
+  <ellipse cx="0" cy="{s*0.13}" rx="{s*1.12}" ry="{s*0.09}" fill="#05070d" opacity="0.65"/>
+  <!-- Car body -->
+  <path d="M{-s*0.98} {s*0.02} L{-s*1.02} {-s*0.16} L{-s*0.86} {-s*0.22} L{-s*0.52} {-s*0.25}
+           Q {-s*0.24} {-s*0.48} {s*0.05} {-s*0.48} L{s*0.36} {-s*0.45} L{s*0.68} {-s*0.24}
+           L{s*0.98} {-s*0.18} Q {s*1.04} {-s*0.06} {s*0.96} {s*0.04} Z" fill="{body}"/>
+  <!-- Lower cel shade -->
+  <path d="M{-s*0.96} {s*0.02} L{s*0.95} {s*0.04} L{s*0.92} {-s*0.06} L{-s*0.94} {-s*0.08} Z" fill="{shade}"/>
+  <!-- Rear spoiler -->
+  <path d="M{-s*0.94} {-s*0.22} L{-s*1.06} {-s*0.34} L{-s*0.86} {-s*0.34} L{-s*0.82} {-s*0.24} Z" fill="{shade}"/>
+  <!-- Windows -->
+  <path d="M{-s*0.42} {-s*0.25} Q {-s*0.20} {-s*0.43} {s*0.05} {-s*0.43} L{s*0.32} {-s*0.40} L{s*0.54} {-s*0.24} Z" fill="{glass}"/>
+  <!-- Headlight & Taillight -->
+  <polygon points="{s*0.88},{-s*0.14} {s*0.98},{-s*0.12} {s*0.95},{-s*0.07} {s*0.85},{-s*0.09}" fill="{light_beam}"/>
+  <rect x="{-s*1.00}" y="{-s*0.17}" width="{s*0.07}" height="{s*0.06}" rx="2" fill="{tail_col}"/>
+  <!-- Wheels -->
+  <circle cx="{-s*0.56}" cy="{s*0.04}" r="{s*0.17}" fill="#11131a"/>
+  <circle cx="{-s*0.56}" cy="{s*0.04}" r="{s*0.10}" fill="#6e778c"/>
+  <circle cx="{s*0.56}" cy="{s*0.04}" r="{s*0.17}" fill="#11131a"/>
+  <circle cx="{s*0.56}" cy="{s*0.04}" r="{s*0.10}" fill="#6e778c"/>
+</g>"""
+
+
+def soldier_svg(cx: float, cy: float, s: float, col: str, visor: str, rifle: bool = True) -> str:
+    gun = ""
+    if rifle:
+        gun = f'<path d="M{s*0.05} {-s*0.55} L{s*0.62} {-s*0.42} L{s*0.60} {-s*0.36} L{s*0.02} {-s*0.48} Z" fill="{col}"/>'
+    return f"""<g transform="translate({cx},{cy})">
+  <!-- Legs -->
+  <path d="M{-s*0.14} {-s*0.42} L{-s*0.22} 0 L{-s*0.10} 0 L{-s*0.02} {-s*0.36} L{s*0.06} 0 L{s*0.18} 0 L{s*0.12} {-s*0.42} Z" fill="{col}"/>
+  <!-- Torso & tactical pack -->
+  <path d="M{-s*0.20} {-s*0.82} L{s*0.18} {-s*0.82} L{s*0.14} {-s*0.40} L{-s*0.16} {-s*0.40} Z" fill="{col}"/>
+  <rect x="{-s*0.28}" y="{-s*0.80}" width="{s*0.11}" height="{s*0.30}" rx="{s*0.03}" fill="{col}"/>
+  <!-- Helmet & head -->
+  <circle cx="0" cy="{-s*0.95}" r="{s*0.12}" fill="{col}"/>
+  <path d="M{-s*0.14} {-s*0.96} Q 0 {-s*1.12} {s*0.15} {-s*0.96} L{s*0.12} {-s*0.90} L{-s*0.12} {-s*0.90} Z" fill="{col}"/>
+  <!-- Glowing visor -->
+  <rect x="{s*0.02}" y="{-s*0.96}" width="{s*0.10}" height="{s*0.035}" rx="2" fill="{visor}"/>
+  {gun}
+</g>"""
+
+
 # ---------------------------------------------------------------------------
-# 1. Anime Shrine & Cumulus / Comet Sky
+# 1. Anime Cars 1: Mountain / Coastal Pass
 # ---------------------------------------------------------------------------
-def make_shrine(w: int, h: int, out: Path, mode: str) -> None:
+def make_cars_1(w: int, h: int, out: Path, mode: str) -> None:
     rng = random.Random(SEED + 1)
     m = min(w, h)
-
-    if mode == "light":
-        sky0, sky1, sky2 = "#3b82c4", "#7cc2e8", "#fbe7cf"
-        sea0, sea1 = "#4e97c9", "#2a5d8a"
-        c_lit, c_mid, c_sh = "#ffffff", "#e2effa", "#aecbe6"
-        hill = "#2e4b52"
-        torii, torii_sh = "#d9483b", "#8c241b"
-        lantern_glow = ""
-        comet = ""
+    dark = mode == "dark"
+    if not dark:
+        sky0, sky1, sky2 = "#3a7ec4", "#86c8eb", "#fde6cc"
+        c_lit, c_mid, c_sh = "#ffffff", "#e2effa", "#acc9e6"
+        sea, hill = "#3c7fb3", "#2b424d"
+        road, line = "#373c4a", "#f5d77f"
+        car = sports_car_svg(w * 0.56, h * 0.77, m * 0.22, "#e8edf5", "#9fb0c7", "#2d3b52", "#fff6d6", "#e64545", False)
         stars = ""
     else:
-        sky0, sky1, sky2 = "#0b1026", "#232554", "#683c6b"
-        sea0, sea1 = "#1c2246", "#0b0e1f"
-        c_lit, c_mid, c_sh = "#4b4b7a", "#303159", "#1d1e3b"
-        hill = "#111526"
-        torii, torii_sh = "#28141c", "#12090e"
-        lantern_glow = (
-            f'<circle cx="{w*0.5}" cy="{h*0.64}" r="{m*0.035}" fill="#ffb86c" opacity="0.22"/>'
-            f'<rect x="{w*0.494}" y="{h*0.625}" width="{m*0.012}" height="{m*0.018}" rx="2" fill="#ffd99a"/>'
-        )
-        comet = (
-            f'<line x1="{w*0.18}" y1="{h*0.14}" x2="{w*0.58}" y2="{h*0.35}" stroke="url(#cometGrad)" stroke-width="{m*0.014}" stroke-linecap="round"/>'
-            f'<circle cx="{w*0.58}" cy="{h*0.35}" r="{m*0.012}" fill="#ffffff"/>'
-            f'<circle cx="{w*0.58}" cy="{h*0.35}" r="{m*0.04}" fill="#9dd6ff" opacity="0.35"/>'
-        )
-        star_dots = []
-        for _ in range(180):
-            sx, sy = rng.uniform(0, w), rng.uniform(0, h * 0.52)
-            sr = rng.uniform(0.8, 2.2) * m / 2160
-            star_dots.append(f'<circle cx="{sx:.1f}" cy="{sy:.1f}" r="{sr:.1f}" fill="#ffffff" opacity="{rng.uniform(0.35,0.95):.2f}"/>')
-        stars = "\n".join(star_dots)
+        sky0, sky1, sky2 = "#0a0f22", "#1c2445", "#3d355e"
+        c_lit, c_mid, c_sh = "#3c436b", "#282e4d", "#191c33"
+        sea, hill = "#131b33", "#111624"
+        road, line = "#161924", "#d4b357"
+        car = sports_car_svg(w * 0.56, h * 0.77, m * 0.22, "#242b3d", "#131724", "#0f1524", "#bfe4ff", "#ff4757", True)
+        stars = stars_svg(w, h * 0.50, 200, rng, m)
 
-    clouds = (
-        cloud_svg(w * 0.24, h * 0.34, m / 900, c_lit, c_mid, c_sh)
-        + cloud_svg(w * 0.78, h * 0.30, m / 820, c_lit, c_mid, c_sh)
-    )
-
-    tx, ty = w * 0.5, h * 0.66
-    ts = m * 0.22
+    clouds = cloud_svg(w * 0.25, h * 0.30, m / 900, c_lit, c_mid, c_sh) + cloud_svg(w * 0.78, h * 0.26, m / 980, c_lit, c_mid, c_sh)
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
-  <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="{sky0}"/>
-      <stop offset="55%" stop-color="{sky1}"/>
-      <stop offset="100%" stop-color="{sky2}"/>
-    </linearGradient>
-    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="{sea0}"/>
-      <stop offset="100%" stop-color="{sea1}"/>
-    </linearGradient>
-    <linearGradient id="cometGrad" x1="0" y1="0" x2="1" y2="0.5">
-      <stop offset="0%" stop-color="#a5d8ff" stop-opacity="0"/>
-      <stop offset="70%" stop-color="#c4b5fd" stop-opacity="0.7"/>
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.95"/>
-    </linearGradient>
-  </defs>
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="{sky0}"/><stop offset="58%" stop-color="{sky1}"/><stop offset="100%" stop-color="{sky2}"/>
+  </linearGradient></defs>
   <rect width="{w}" height="{h*0.62}" fill="url(#sky)"/>
-  {stars}
-  {clouds}
-  {comet}
-  <rect y="{h*0.62}" width="{w}" height="{h*0.38}" fill="url(#sea)"/>
-  <!-- Distant headland -->
-  <path d="M0 {h*0.62} Q {w*0.2} {h*0.54} {w*0.42} {h*0.62} Z" fill="{hill}" opacity="0.65"/>
-  <!-- Foreground cliff & stone steps -->
-  <path d="M0 {h} L0 {h*0.72} Q {w*0.32} {h*0.65} {w*0.52} {h*0.69} Q {w*0.78} {h*0.74} {w} {h*0.68} L{w} {h} Z" fill="{hill}"/>
-  <!-- Torii Gate -->
-  <g transform="translate({tx},{ty})">
-    <rect x="{-ts*0.42}" y="{-ts*0.65}" width="{ts*0.11}" height="{ts*0.78}" fill="{torii_sh}"/>
-    <rect x="{ts*0.31}" y="{-ts*0.65}" width="{ts*0.11}" height="{ts*0.78}" fill="{torii_sh}"/>
-    <rect x="{-ts*0.41}" y="{-ts*0.65}" width="{ts*0.09}" height="{ts*0.78}" fill="{torii}"/>
-    <rect x="{ts*0.32}" y="{-ts*0.65}" width="{ts*0.09}" height="{ts*0.78}" fill="{torii}"/>
-    <rect x="{-ts*0.56}" y="{-ts*0.50}" width="{ts*1.12}" height="{ts*0.08}" rx="3" fill="{torii}"/>
-    <path d="M{-ts*0.72} {-ts*0.72} Q 0 {-ts*0.62} {ts*0.72} {-ts*0.72} L{ts*0.66} {-ts*0.61} Q 0 {-ts*0.53} {-ts*0.66} {-ts*0.61} Z" fill="{torii_sh}"/>
-    <path d="M{-ts*0.72} {-ts*0.74} Q 0 {-ts*0.64} {ts*0.72} {-ts*0.74} L{ts*0.68} {-ts*0.65} Q 0 {-ts*0.56} {-ts*0.68} {-ts*0.65} Z" fill="{torii}"/>
-  </g>
-  {lantern_glow}
+  {stars}{clouds}
+  <rect y="{h*0.60}" width="{w}" height="{h*0.18}" fill="{sea}"/>
+  <path d="M0 {h*0.62} Q {w*0.25} {h*0.48} {w*0.58} {h*0.62} L{w} {h*0.58} L{w} {h*0.75} L0 {h*0.75} Z" fill="{hill}"/>
+  <!-- Winding asphalt road -->
+  <path d="M0 {h*0.74} L{w} {h*0.70} L{w} {h} L0 {h} Z" fill="{road}"/>
+  <line x1="0" y1="{h*0.84}" x2="{w}" y2="{h*0.81}" stroke="{line}" stroke-width="{max(3, m*0.004)}" stroke-dasharray="{m*0.05} {m*0.04}"/>
+  {car}
 </svg>"""
     img = render_svg(svg, w, h)
-    img = add_bloom(img, m * 0.012, 0.22 if mode == "light" else 0.28)
-    petal_col = (255, 206, 220) if mode == "light" else (216, 178, 255)
-    img = sakura_petals(img, 36, rng, petal_col, (110, 195))
+    img = add_bloom(img, m * 0.012, 0.22)
     save_jpg(img, out)
 
 
 # ---------------------------------------------------------------------------
-# 2. Anime Street / Power Lines & Railway Crossing
+# 2. Anime Cars 2: Urban Expressway Skyline
 # ---------------------------------------------------------------------------
-def make_street(w: int, h: int, out: Path, mode: str) -> None:
+def make_cars_2(w: int, h: int, out: Path, mode: str) -> None:
     rng = random.Random(SEED + 2)
     m = min(w, h)
-
-    if mode == "light":
-        sky0, sky1, sky2 = "#4a7ec7", "#d9929c", "#fde1b4"
-        c_lit, c_mid, c_sh = "#fff3e6", "#f2c6c2", "#c89bb0"
-        sil = "#232236"
-        wire = "#2d2c42"
-        sun = f'<circle cx="{w*0.66}" cy="{h*0.48}" r="{m*0.08}" fill="#fff7e2" opacity="0.92"/>'
-        lamp = ""
+    dark = mode == "dark"
+    if not dark:
+        sky0, sky1, sky2 = "#4e82c9", "#e09aa2", "#fde2b8"
+        city, road = "#34354a", "#262838"
+        sun = f'<circle cx="{w*0.28}" cy="{h*0.44}" r="{m*0.09}" fill="#fff6df" opacity="0.92"/>'
+        car = sports_car_svg(w * 0.42, h * 0.80, m * 0.21, "#d9534f", "#8c2c29", "#242838", "#fff5d6", "#ff5252", False)
+        stars = ""
     else:
-        sky0, sky1, sky2 = "#0a0e1a", "#17233b", "#2a3e59"
-        c_lit, c_mid, c_sh = "#34496b", "#24344f", "#172236"
-        sil = "#0c101a"
-        wire = "#182133"
-        sun = f'<circle cx="{w*0.66}" cy="{h*0.30}" r="{m*0.055}" fill="#e6eef8" opacity="0.88"/>'
-        lamp = (
-            f'<circle cx="{w*0.30}" cy="{h*0.69}" r="{m*0.032}" fill="#ff9e64" opacity="0.35"/>'
-            f'<circle cx="{w*0.30}" cy="{h*0.69}" r="{m*0.008}" fill="#ffd7a8"/>'
-            f'<circle cx="{w*0.74}" cy="{h*0.70}" r="{m*0.025}" fill="#7dcfff" opacity="0.32"/>'
-            f'<circle cx="{w*0.74}" cy="{h*0.70}" r="{m*0.007}" fill="#c0ecff"/>'
-        )
+        sky0, sky1, sky2 = "#090c18", "#151d36", "#2c2b4f"
+        city, road = "#0e1324", "#121521"
+        sun = f'<circle cx="{w*0.28}" cy="{h*0.28}" r="{m*0.055}" fill="#e6eef8" opacity="0.88"/>'
+        car = sports_car_svg(w * 0.42, h * 0.80, m * 0.21, "#1e2738", "#0e131c", "#0c1220", "#7dcfff", "#ff3b6b", True)
+        stars = stars_svg(w, h * 0.50, 180, rng, m)
 
-    clouds = cloud_svg(w * 0.28, h * 0.36, m / 950, c_lit, c_mid, c_sh)
-
-    # Utility poles & catenary power lines
-    p1x, p2x = w * 0.19, w * 0.84
-    wires = []
-    for dy in (0.20, 0.25, 0.31):
-        y1, y2 = h * dy, h * (dy + 0.06)
-        sag = m * 0.055
-        wires.append(f'<path d="M0 {y1 - m*0.02} Q {p1x*0.5} {y1 + sag*0.6} {p1x} {y1}" fill="none" stroke="{wire}" stroke-width="{max(2, m*0.0018)}"/>')
-        wires.append(f'<path d="M{p1x} {y1} Q {(p1x+p2x)*0.5} {(y1+y2)*0.5 + sag} {p2x} {y2}" fill="none" stroke="{wire}" stroke-width="{max(2, m*0.0018)}"/>')
-        wires.append(f'<path d="M{p2x} {y2} Q {(p2x+w)*0.5} {y2 + sag*0.4} {w} {y2 - m*0.01}" fill="none" stroke="{wire}" stroke-width="{max(2, m*0.0018)}"/>')
+    # Procedural city skyline blocks
+    buildings = []
+    x = 0.0
+    while x < w:
+        bw = rng.uniform(0.035, 0.085) * w
+        bh = rng.uniform(0.12, 0.34) * h
+        buildings.append(f'<rect x="{x:.1f}" y="{h*0.72 - bh:.1f}" width="{bw:.1f}" height="{bh:.1f}" fill="{city}"/>')
+        if dark:
+            for wy in range(int(h * 0.72 - bh + 18), int(h * 0.70), int(max(14, m * 0.015))):
+                for wx in range(int(x + 10), int(x + bw - 10), int(max(12, m * 0.014))):
+                    if rng.random() < 0.32:
+                        wc = rng.choice(("#ffd99a", "#7dcfff", "#c4b5fd"))
+                        buildings.append(f'<rect x="{wx}" y="{wy}" width="{max(4, m*0.004)}" height="{max(5, m*0.005)}" fill="{wc}" opacity="0.65"/>')
+        x += bw * 0.92
 
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
-  <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="{sky0}"/>
-      <stop offset="55%" stop-color="{sky1}"/>
-      <stop offset="100%" stop-color="{sky2}"/>
-    </linearGradient>
-  </defs>
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="{sky0}"/><stop offset="55%" stop-color="{sky1}"/><stop offset="100%" stop-color="{sky2}"/>
+  </linearGradient></defs>
   <rect width="{w}" height="{h}" fill="url(#sky)"/>
-  {sun}
-  {clouds}
-  <!-- Distant skyline silhouette -->
-  <path d="M0 {h*0.76} L{w*0.08} {h*0.76} L{w*0.08} {h*0.69} L{w*0.16} {h*0.69} L{w*0.16} {h*0.74}
-           L{w*0.28} {h*0.74} L{w*0.28} {h*0.67} L{w*0.36} {h*0.67} L{w*0.36} {h*0.75}
-           L{w*0.56} {h*0.75} L{w*0.56} {h*0.71} L{w*0.66} {h*0.71} L{w*0.66} {h*0.75}
-           L{w*0.80} {h*0.75} L{w*0.80} {h*0.68} L{w*0.91} {h*0.68} L{w*0.91} {h*0.76} L{w} {h*0.76}
-           L{w} {h} L0 {h} Z" fill="{sil}" opacity="0.72"/>
-  <!-- Foreground road / railway embankment -->
-  <rect y="{h*0.78}" width="{w}" height="{h*0.22}" fill="{sil}"/>
-  <!-- Utility poles -->
-  <rect x="{p1x - m*0.008}" y="{h*0.16}" width="{m*0.016}" height="{h*0.84}" fill="{sil}"/>
-  <rect x="{p1x - m*0.06}" y="{h*0.20}" width="{m*0.12}" height="{m*0.01}" fill="{sil}"/>
-  <rect x="{p1x - m*0.05}" y="{h*0.25}" width="{m*0.10}" height="{m*0.009}" fill="{sil}"/>
-  <rect x="{p2x - m*0.007}" y="{h*0.22}" width="{m*0.014}" height="{h*0.78}" fill="{sil}"/>
-  <rect x="{p2x - m*0.05}" y="{h*0.26}" width="{m*0.10}" height="{m*0.009}" fill="{sil}"/>
-  <rect x="{p2x - m*0.04}" y="{h*0.31}" width="{m*0.08}" height="{m*0.008}" fill="{sil}"/>
-  {''.join(wires)}
-  {lamp}
+  {stars}{sun}
+  {''.join(buildings)}
+  <rect y="{h*0.72}" width="{w}" height="{h*0.28}" fill="{road}"/>
+  <rect y="{h*0.72}" width="{w}" height="{max(4, m*0.004)}" fill="#4c5570" opacity="0.5"/>
+  {car}
+</svg>"""
+    img = render_svg(svg, w, h)
+    img = add_bloom(img, m * 0.013, 0.24)
+    save_jpg(img, out)
+
+
+# ---------------------------------------------------------------------------
+# 3. Anime Soldiers 1: Tactical Squad on Misty Ridge
+# ---------------------------------------------------------------------------
+def make_soldiers_1(w: int, h: int, out: Path, mode: str) -> None:
+    rng = random.Random(SEED + 3)
+    m = min(w, h)
+    dark = mode == "dark"
+    if not dark:
+        sky0, sky1, sky2 = "#5b8ec9", "#b8d4e8", "#f7dfc2"
+        c_lit, c_mid, c_sh = "#ffffff", "#e5eef7", "#b8cde0"
+        ridge0, ridge1, fg = "#66788a", "#3d4d5c", "#1b222c"
+        visor = "#7dcfff"
+        stars = ""
+    else:
+        sky0, sky1, sky2 = "#0b0e18", "#1e2438", "#472c38"
+        c_lit, c_mid, c_sh = "#3d3b54", "#29283b", "#191826"
+        ridge0, ridge1, fg = "#242838", "#161924", "#0a0c12"
+        visor = "#ff7a45"
+        stars = stars_svg(w, h * 0.48, 170, rng, m)
+
+    clouds = cloud_svg(w * 0.72, h * 0.32, m / 880, c_lit, c_mid, c_sh)
+    squad = (
+        soldier_svg(w * 0.36, h * 0.75, m * 0.23, fg, visor, True)
+        + soldier_svg(w * 0.48, h * 0.76, m * 0.25, fg, visor, True)
+        + soldier_svg(w * 0.60, h * 0.77, m * 0.21, fg, visor, False)
+    )
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="{sky0}"/><stop offset="58%" stop-color="{sky1}"/><stop offset="100%" stop-color="{sky2}"/>
+  </linearGradient></defs>
+  <rect width="{w}" height="{h}" fill="url(#sky)"/>
+  {stars}{clouds}
+  <path d="M0 {h*0.64} Q {w*0.25} {h*0.50} {w*0.52} {h*0.62} Q {w*0.80} {h*0.52} {w} {h*0.60} L{w} {h} L0 {h} Z" fill="{ridge0}"/>
+  <path d="M0 {h*0.70} Q {w*0.35} {h*0.62} {w*0.72} {h*0.72} L{w} {h*0.66} L{w} {h} L0 {h} Z" fill="{ridge1}"/>
+  <path d="M0 {h} L0 {h*0.78} Q {w*0.45} {h*0.72} {w} {h*0.80} L{w} {h} Z" fill="{fg}"/>
+  {squad}
+</svg>"""
+    img = render_svg(svg, w, h)
+    img = add_bloom(img, m * 0.012, 0.22)
+    img = particles(img, 45, rng, (255, 165, 95) if dark else (235, 245, 255), (90, 185), petal=False)
+    save_jpg(img, out)
+
+
+# ---------------------------------------------------------------------------
+# 4. Anime Soldiers 2: Lone Sentinel & Orbital Ring
+# ---------------------------------------------------------------------------
+def make_soldiers_2(w: int, h: int, out: Path, mode: str) -> None:
+    rng = random.Random(SEED + 4)
+    m = min(w, h)
+    dark = mode == "dark"
+    if not dark:
+        sky0, sky1, sky2 = "#6498d4", "#b9daf0", "#f9ead7"
+        ring, hill, fg, visor = "#ffffff", "#4d647a", "#19202b", "#38bdf8"
+        stars = ""
+    else:
+        sky0, sky1, sky2 = "#090d1a", "#182442", "#2b3c61"
+        ring, hill, fg, visor = "#7dcfff", "#141c2e", "#090c14", "#7dcfff"
+        stars = stars_svg(w, h * 0.58, 220, rng, m)
+
+    sentinel = soldier_svg(w * 0.28, h * 0.77, m * 0.30, fg, visor, True)
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="{sky0}"/><stop offset="60%" stop-color="{sky1}"/><stop offset="100%" stop-color="{sky2}"/>
+  </linearGradient></defs>
+  <rect width="{w}" height="{h}" fill="url(#sky)"/>
+  {stars}
+  <!-- Sweeping orbital ring arc -->
+  <path d="M{-w*0.1} {h*0.48} Q {w*0.55} {h*0.05} {w*1.1} {h*0.36}" fill="none" stroke="{ring}" stroke-width="{m*0.008}" opacity="0.38"/>
+  <path d="M{-w*0.1} {h*0.50} Q {w*0.55} {h*0.07} {w*1.1} {h*0.38}" fill="none" stroke="{ring}" stroke-width="{m*0.003}" opacity="0.65"/>
+  <!-- Distant valley & cliff -->
+  <path d="M0 {h*0.72} Q {w*0.45} {h*0.58} {w} {h*0.68} L{w} {h} L0 {h} Z" fill="{hill}"/>
+  <path d="M0 {h} L0 {h*0.75} Q {w*0.32} {h*0.74} {w*0.46} {h*0.85} L{w*0.60} {h} Z" fill="{fg}"/>
+  {sentinel}
 </svg>"""
     img = render_svg(svg, w, h)
     img = add_bloom(img, m * 0.014, 0.24)
@@ -254,68 +325,99 @@ def make_street(w: int, h: int, out: Path, mode: str) -> None:
 
 
 # ---------------------------------------------------------------------------
-# 3. Anime Sakura & Mt. Fuji (Day & Yozakura)
+# 5. Anime Nature 1: Shinkai Valley, River & Clouds / Comet
 # ---------------------------------------------------------------------------
-def make_sakura(w: int, h: int, out: Path, mode: str) -> None:
-    rng = random.Random(SEED + 3)
+def make_nature_1(w: int, h: int, out: Path, mode: str) -> None:
+    rng = random.Random(SEED + 5)
     m = min(w, h)
+    dark = mode == "dark"
+    if not dark:
+        sky0, sky1, sky2 = "#3b82c4", "#82c5ea", "#fcf0d9"
+        c_lit, c_mid, c_sh = "#ffffff", "#e2effa", "#aecbe6"
+        hill0, hill1, water = "#4d8a68", "#2d5c46", "#58a6d6"
+        comet, stars = "", ""
+    else:
+        sky0, sky1, sky2 = "#0b1026", "#232554", "#683c6b"
+        c_lit, c_mid, c_sh = "#4b4b7a", "#303159", "#1d1e3b"
+        hill0, hill1, water = "#1c2b3b", "#101926", "#22345e"
+        comet = (
+            f'<line x1="{w*0.20}" y1="{h*0.14}" x2="{w*0.62}" y2="{h*0.34}" stroke="#c4b5fd" stroke-width="{m*0.011}" stroke-linecap="round" opacity="0.85"/>'
+            f'<circle cx="{w*0.62}" cy="{h*0.34}" r="{m*0.012}" fill="#ffffff"/>'
+        )
+        stars = stars_svg(w, h * 0.52, 200, rng, m)
 
-    if mode == "light":
-        sky0, sky1, sky2 = "#88c4ea", "#cde6f5", "#fce7ec"
-        fuji, snow = "#7f8fb0", "#f7f9fc"
-        hill = "#5e6d85"
-        branch = "#3b2c35"
-        blossom1, blossom2 = "#f7a8c4", "#ffd1e1"
-        moon = ""
+    clouds = cloud_svg(w * 0.26, h * 0.30, m / 860, c_lit, c_mid, c_sh) + cloud_svg(w * 0.78, h * 0.28, m / 920, c_lit, c_mid, c_sh)
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="{sky0}"/><stop offset="56%" stop-color="{sky1}"/><stop offset="100%" stop-color="{sky2}"/>
+  </linearGradient></defs>
+  <rect width="{w}" height="{h}" fill="url(#sky)"/>
+  {stars}{clouds}{comet}
+  <path d="M0 {h*0.66} Q {w*0.30} {h*0.52} {w*0.64} {h*0.65} Q {w*0.86} {h*0.56} {w} {h*0.64} L{w} {h} L0 {h} Z" fill="{hill0}"/>
+  <!-- Winding valley river -->
+  <path d="M{w*0.48} {h*0.64} Q {w*0.62} {h*0.74} {w*0.42} {h*0.84} Q {w*0.28} {h*0.92} {w*0.48} {h} L{w*0.72} {h} Q {w*0.56} {h*0.90} {w*0.68} {h*0.82} Q {w*0.76} {h*0.72} {w*0.54} {h*0.64} Z" fill="{water}"/>
+  <path d="M0 {h} L0 {h*0.72} Q {w*0.24} {h*0.68} {w*0.42} {h*0.82} L{w*0.26} {h} Z" fill="{hill1}"/>
+  <path d="M{w} {h} L{w} {h*0.70} Q {w*0.80} {h*0.68} {w*0.66} {h*0.84} L{w*0.78} {h} Z" fill="{hill1}"/>
+</svg>"""
+    img = render_svg(svg, w, h)
+    img = add_bloom(img, m * 0.012, 0.24)
+    img = particles(img, 40, rng, (255, 224, 178) if not dark else (180, 235, 255), (100, 195), petal=not dark)
+    save_jpg(img, out)
+
+
+# ---------------------------------------------------------------------------
+# 6. Anime Nature 2: Sakura & Mt. Fuji
+# ---------------------------------------------------------------------------
+def make_nature_2(w: int, h: int, out: Path, mode: str) -> None:
+    rng = random.Random(SEED + 6)
+    m = min(w, h)
+    dark = mode == "dark"
+    if not dark:
+        sky0, sky1, sky2 = "#84c2eb", "#cde7f6", "#fce7ec"
+        fuji, snow, hill, branch = "#7e8fb0", "#f7f9fc", "#56667d", "#3b2c35"
+        b1, b2, moon, stars = "#f7a8c4", "#ffd1e1", "", ""
     else:
         sky0, sky1, sky2 = "#0e1224", "#1d2240", "#3a294d"
-        fuji, snow = "#1c223b", "#8a99bd"
-        hill = "#121629"
-        branch = "#140e16"
-        blossom1, blossom2 = "#b85d8e", "#f09bc6"
-        moon = f'<circle cx="{w*0.62}" cy="{h*0.30}" r="{m*0.085}" fill="#fff6e0" opacity="0.93"/>'
+        fuji, snow, hill, branch = "#1c223b", "#8a99bd", "#121629", "#140e16"
+        b1, b2 = "#b85d8e", "#f09bc6"
+        moon = f'<circle cx="{w*0.64}" cy="{h*0.30}" r="{m*0.085}" fill="#fff6e0" opacity="0.93"/>'
+        stars = stars_svg(w, h * 0.55, 180, rng, m)
 
-    # Framing blossom clusters on upper-left and upper-right
     clusters = []
     for cx, cy, r in (
         (w * 0.06, h * 0.10, m * 0.12), (w * 0.16, h * 0.14, m * 0.10),
         (w * 0.25, h * 0.08, m * 0.09), (w * 0.10, h * 0.24, m * 0.08),
         (w * 0.92, h * 0.09, m * 0.11), (w * 0.82, h * 0.14, m * 0.09),
     ):
-        clusters.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{blossom1}" opacity="0.9"/>')
-        clusters.append(f'<circle cx="{cx - r*0.18}" cy="{cy - r*0.15}" r="{r*0.72}" fill="{blossom2}" opacity="0.88"/>')
+        clusters.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{b1}" opacity="0.9"/>')
+        clusters.append(f'<circle cx="{cx - r*0.18}" cy="{cy - r*0.15}" r="{r*0.72}" fill="{b2}" opacity="0.88"/>')
 
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
-  <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="{sky0}"/>
-      <stop offset="60%" stop-color="{sky1}"/>
-      <stop offset="100%" stop-color="{sky2}"/>
-    </linearGradient>
-  </defs>
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="{sky0}"/><stop offset="60%" stop-color="{sky1}"/><stop offset="100%" stop-color="{sky2}"/>
+  </linearGradient></defs>
   <rect width="{w}" height="{h}" fill="url(#sky)"/>
-  {moon}
-  <!-- Mt. Fuji -->
+  {stars}{moon}
   <path d="M{w*0.24} {h*0.80} Q {w*0.42} {h*0.62} {w*0.47} {h*0.44} L{w*0.53} {h*0.44} Q {w*0.58} {h*0.62} {w*0.76} {h*0.80} Z" fill="{fuji}"/>
   <path d="M{w*0.47} {h*0.44} L{w*0.53} {h*0.44} Q {w*0.555} {h*0.51} {w*0.58} {h*0.54} L{w*0.54} {h*0.52} L{w*0.50} {h*0.55} L{w*0.46} {h*0.52} L{w*0.42} {h*0.54} Q {w*0.445} {h*0.51} {w*0.47} {h*0.44} Z" fill="{snow}"/>
-  <!-- Foreground hills -->
   <path d="M0 {h} L0 {h*0.78} Q {w*0.25} {h*0.72} {w*0.52} {h*0.79} Q {w*0.78} {h*0.84} {w} {h*0.76} L{w} {h} Z" fill="{hill}"/>
-  <!-- Sakura branches -->
   <path d="M0 {h*0.22} Q {w*0.16} {h*0.16} {w*0.30} {h*0.07}" fill="none" stroke="{branch}" stroke-width="{m*0.02}" stroke-linecap="round"/>
   <path d="M{w} {h*0.18} Q {w*0.86} {h*0.14} {w*0.76} {h*0.09}" fill="none" stroke="{branch}" stroke-width="{m*0.016}" stroke-linecap="round"/>
   {''.join(clusters)}
 </svg>"""
     img = render_svg(svg, w, h)
     img = add_bloom(img, m * 0.012, 0.20)
-    petal_col = (255, 220, 232) if mode == "light" else (245, 178, 218)
-    img = sakura_petals(img, 55, rng, petal_col, (125, 215))
+    img = particles(img, 55, rng, (255, 220, 232) if not dark else (245, 178, 218), (125, 215), petal=True)
     save_jpg(img, out)
 
 
 GENERATORS = {
-    "shrine": make_shrine,
-    "street": make_street,
-    "sakura": make_sakura,
+    "cars-1": make_cars_1,
+    "cars-2": make_cars_2,
+    "soldiers-1": make_soldiers_1,
+    "soldiers-2": make_soldiers_2,
+    "nature-1": make_nature_1,
+    "nature-2": make_nature_2,
 }
 
 
