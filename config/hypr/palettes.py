@@ -746,6 +746,65 @@ def render_tmux(t: Theme) -> str:
     )
 
 
+def render_gtk(t: Theme) -> str:
+    shade = "rgba(0, 0, 0, 0.25)" if t.mode == "dark" else "rgba(0, 0, 0, 0.08)"
+    return (
+        f"/* {t.name} ({t.mode}) — adw-gtk3 / libadwaita colour overrides */\n"
+        f"@define-color accent_color {t.accent};\n"
+        f"@define-color accent_bg_color {t.accent};\n"
+        f"@define-color accent_fg_color {t.on_accent};\n"
+        f"@define-color destructive_color {t.red};\n"
+        f"@define-color destructive_bg_color {t.red};\n"
+        f"@define-color destructive_fg_color {t.on_accent};\n"
+        f"@define-color success_color {t.green};\n"
+        f"@define-color success_bg_color {t.green};\n"
+        f"@define-color success_fg_color {t.on_accent};\n"
+        f"@define-color warning_color {t.yellow};\n"
+        f"@define-color warning_bg_color {t.yellow};\n"
+        f"@define-color warning_fg_color {t.on_accent};\n"
+        f"@define-color error_color {t.red};\n"
+        f"@define-color error_bg_color {t.red};\n"
+        f"@define-color error_fg_color {t.on_accent};\n"
+        f"@define-color window_bg_color {t.bg1};\n"
+        f"@define-color window_fg_color {t.fg};\n"
+        f"@define-color view_bg_color {t.bg0};\n"
+        f"@define-color view_fg_color {t.fg};\n"
+        f"@define-color headerbar_bg_color {t.bg1};\n"
+        f"@define-color headerbar_fg_color {t.fg};\n"
+        f"@define-color headerbar_border_color {t.bg3};\n"
+        f"@define-color headerbar_backdrop_color {t.bg0};\n"
+        f"@define-color headerbar_shade_color {shade};\n"
+        f"@define-color headerbar_darker_shade_color {shade};\n"
+        f"@define-color sidebar_bg_color {t.bg1};\n"
+        f"@define-color sidebar_fg_color {t.fg};\n"
+        f"@define-color sidebar_backdrop_color {t.bg0};\n"
+        f"@define-color sidebar_shade_color {shade};\n"
+        f"@define-color sidebar_border_color {t.bg2};\n"
+        f"@define-color card_bg_color {t.bg1};\n"
+        f"@define-color card_fg_color {t.fg};\n"
+        f"@define-color card_shade_color {shade};\n"
+        f"@define-color dialog_bg_color {t.bg1};\n"
+        f"@define-color dialog_fg_color {t.fg};\n"
+        f"@define-color popover_bg_color {t.bg1};\n"
+        f"@define-color popover_fg_color {t.fg};\n"
+        f"@define-color popover_shade_color {shade};\n"
+        f"@define-color thumbnail_bg_color {t.bg2};\n"
+        f"@define-color thumbnail_fg_color {t.fg};\n"
+        f"@define-color shade_color {shade};\n"
+        f"@define-color scrollbar_outline_color {t.bg2};\n"
+        f"@define-color theme_fg_color {t.fg};\n"
+        f"@define-color theme_text_color {t.fg};\n"
+        f"@define-color theme_bg_color {t.bg1};\n"
+        f"@define-color theme_base_color {t.bg0};\n"
+        f"@define-color theme_selected_bg_color {t.accent};\n"
+        f"@define-color theme_selected_fg_color {t.on_accent};\n"
+        f"@define-color insensitive_bg_color {t.bg1};\n"
+        f"@define-color insensitive_fg_color {t.overlay};\n"
+        f"@define-color insensitive_base_color {t.bg0};\n"
+        f"@define-color borders {t.bg3};\n"
+    )
+
+
 def generate_all(config_root: Path) -> int:
     count = 0
     targets = [
@@ -758,6 +817,8 @@ def generate_all(config_root: Path) -> int:
         ("hypr/themes/{id}-hyprland.lua", render_hyprland),
         ("kitty/themes/{id}.conf", render_kitty),
         ("tmux/themes/{id}.conf", render_tmux),
+        ("gtk-3.0/themes/{id}.css", render_gtk),
+        ("gtk-4.0/themes/{id}.css", render_gtk),
     ]
     for t in THEMES:
         for pattern, renderer in targets:

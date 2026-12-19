@@ -406,7 +406,7 @@ for dark).
 - Fonts: JetBrainsMono Nerd Font (bar, rofi, lock), ComicShannsMono Nerd Font (kitty),
   Vazirmatn (GTK UI and Persian fallback), Noto for Latin.
 - Cursor: Bibata-Modern-Classic 24. GTK theme: adw-gtk3 / adw-gtk3-dark. Icons: Breeze.
-- Kitty picks `light-theme.auto.conf` / `dark-theme.auto.conf` from the system color scheme.
+- Kitty uses `current-theme.conf` (symlinked to `themes/<id>.conf` by `theme.py` and reloaded via `SIGUSR1`).
 - `waybar/style-mocha-dark.css` is a ready Catppuccin Mocha alternative; point waybar at it
   with `waybar -s ~/.config/waybar/style-mocha-dark.css`.
 - Lock screen: blurred wallpaper, date and large clock (Noto Sans), a frosted login card

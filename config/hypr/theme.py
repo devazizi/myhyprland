@@ -56,6 +56,8 @@ LINKS = [
     (CONFIG / "hypr", "hyprland-colors.lua", "themes/{id}-hyprland.lua"),
     (CONFIG / "kitty", "current-theme.conf", "themes/{id}.conf"),
     (CONFIG / "tmux", "colors.conf", "themes/{id}.conf"),
+    (CONFIG / "gtk-3.0", "colors.css", "themes/{id}.css"),
+    (CONFIG / "gtk-4.0", "colors.css", "themes/{id}.css"),
 ]
 
 GTK_THEME = {"light": "adw-gtk3", "dark": "adw-gtk3-dark"}
