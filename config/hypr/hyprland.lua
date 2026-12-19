@@ -54,6 +54,7 @@ local themeScript = os.getenv("HOME") .. "/.config/hypr/theme.py"
 -- end)
 
 hl.on("hyprland.start", function ()
+  hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
   hl.exec_cmd("systemctl --user start hyprpolkitagent")
   -- Point the colour links at the saved light/dark theme before the bar and
   -- notification daemon read their styles (fast, no reloads).
@@ -115,14 +116,6 @@ hl.env("HYPRCURSOR_THEME", "Bibata-Modern-Classic")
 -- Theme palette: theme.py points ~/.config/hypr/hyprland-colors.lua at the
 -- active theme's Lua table and runs `hyprctl reload`, which re-evaluates this.
 local themeColorsFile = os.getenv("HOME") .. "/.config/hypr/hyprland-colors.lua"
-local themeFile = os.getenv("HOME") .. "/.local/state/alihypr/theme"
-local function currentTheme()
-    local f = io.open(themeFile, "r")
-    if not f then return "everforest-light" end
-    local t = f:read("l")
-    f:close()
-    return t or "everforest-light"
-end
 
 local ok, loadedTheme = pcall(dofile, themeColorsFile)
 local theme = (ok and type(loadedTheme) == "table") and loadedTheme or {
@@ -142,7 +135,7 @@ hl.config({
         border_size = 2,
 
         col = {
-            -- Everforest aqua -> green gradient on the focused window
+            -- Theme gradient on the focused window
             active_border   = { colors = theme.border_active, angle = 45 },
             inactive_border = theme.border_inactive,
         },
@@ -271,7 +264,7 @@ hl.config({
 hl.config({
     misc = {
         force_default_wallpaper = 0,   -- Set to 0 or 1 to disable the anime mascot wallpapers
-        disable_hyprland_logo   = false, -- If true disables the random hyprland logo / anime girl background. :(
+        disable_hyprland_logo   = true, -- awww-daemon handles wallpapers
     },
 })
 
@@ -330,6 +323,7 @@ hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 -- Super+V is clipboard history, like KDE (Klipper) and Windows; floating moved to Super+Shift+V.
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/clipboard.sh"))
+hl.bind(mainMod .. " + SHIFT + Delete", hl.dsp.exec_cmd("cliphist wipe && notify-send -a Clipboard 'Clipboard' 'History wiped'"))
 hl.bind(mainMod .. " + SHIFT + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + f", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
@@ -379,6 +373,20 @@ hl.bind(mainMod .. " + CTRL + right", hl.dsp.window.resize({ x =  step, y = 0, r
 hl.bind(mainMod .. " + CTRL + left",  hl.dsp.window.resize({ x = -step, y = 0, relative = true }), { repeating = true })
 hl.bind(mainMod .. " + CTRL + down",  hl.dsp.window.resize({ x = 0, y =  step, relative = true }), { repeating = true })
 hl.bind(mainMod .. " + CTRL + up",    hl.dsp.window.resize({ x = 0, y = -step, relative = true }), { repeating = true })
+
+-- Dedicated resize submap (Super+Alt+R to enter, Escape or Return to exit)
+hl.define_submap("resize", "Escape", function()
+    hl.bind("right",  hl.dsp.window.resize({ x =  step, y = 0, relative = true }), { repeating = true })
+    hl.bind("left",   hl.dsp.window.resize({ x = -step, y = 0, relative = true }), { repeating = true })
+    hl.bind("down",   hl.dsp.window.resize({ x = 0, y =  step, relative = true }), { repeating = true })
+    hl.bind("up",     hl.dsp.window.resize({ x = 0, y = -step, relative = true }), { repeating = true })
+    hl.bind("L",      hl.dsp.window.resize({ x =  step, y = 0, relative = true }), { repeating = true })
+    hl.bind("J",      hl.dsp.window.resize({ x = -step, y = 0, relative = true }), { repeating = true })
+    hl.bind("K",      hl.dsp.window.resize({ x = 0, y =  step, relative = true }), { repeating = true })
+    hl.bind("I",      hl.dsp.window.resize({ x = 0, y = -step, relative = true }), { repeating = true })
+    hl.bind("Return", hl.dsp.submap("reset"))
+end)
+hl.bind(mainMod .. " + ALT + R", hl.dsp.submap("resize"))
 hl.bind(mainMod .. " + ALT + right",  hl.dsp.focus({ workspace = "e+1" }))  -- next workspace
 hl.bind(mainMod .. " + ALT + left",   hl.dsp.focus({ workspace = "e-1" }))  -- previous workspace
 hl.bind("ALT + TAB",                  hl.dsp.window.cycle_next())
@@ -393,17 +401,21 @@ hl.bind(mainMod .. " + equal",  hl.dsp.exec_cmd("rofi -show calc -modi calc -no-
 hl.bind(mainMod .. " + N",      hl.dsp.exec_cmd(hyprDir .. "nightlight.sh toggle"))  -- night light
 hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd("~/.config/waybar/power-menu.sh"))
 
--- Eight workspaces: mainMod + [1-8] switches,
--- mainMod + SHIFT + [1-8] moves the active window there.
-local workspaceCount = 8
+-- Twelve workspaces: mainMod + [1-9, 0, F11, F12] switches,
+-- mainMod + SHIFT + [1-9, 0, F11, F12] moves the active window there.
+local workspaceCount = 12
+local workspaceKeys = { [10] = "0", [11] = "F11", [12] = "F12" }
 for i = 1, workspaceCount do
-    hl.bind(mainMod .. " + " .. i,             hl.dsp.focus({ workspace = i }))
-    hl.bind(mainMod .. " + SHIFT + " .. i,     hl.dsp.window.move({ workspace = i }))
+    local key = workspaceKeys[i] or tostring(i)
+    hl.bind(mainMod .. " + " .. key,         hl.dsp.focus({ workspace = i }))
+    hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
 end
 
--- Example special workspace (scratchpad)
-hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special("magic"))
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
+-- Special workspaces (scratchpads)
+hl.bind(mainMod .. " + S",             hl.dsp.workspace.toggle_special("magic"))
+hl.bind(mainMod .. " + SHIFT + S",     hl.dsp.window.move({ workspace = "special:magic" }))
+hl.bind(mainMod .. " + grave",         hl.dsp.workspace.toggle_special("term"))
+hl.bind(mainMod .. " + SHIFT + grave", hl.dsp.window.move({ workspace = "special:term" }))
 
 -- Scroll through existing workspaces with mainMod + scroll
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
@@ -480,6 +492,33 @@ for _, app in ipairs(floatingApps) do
         size   = app.size,
     })
 end
+
+-- Keep media, image viewers, browsers, and fullscreen windows crisp (no dimming or translucency)
+hl.window_rule({
+    name    = "opaque-media-and-browsers",
+    match   = { class = "^(mpv|vlc|imv|swayimg|firefox|chromium|brave-browser|zen)$" },
+    opacity = "1.0 override 1.0 override",
+    no_dim  = true,
+})
+hl.window_rule({
+    name    = "opaque-fullscreen",
+    match   = { fullscreen = true },
+    opacity = "1.0 override 1.0 override",
+    no_dim  = true,
+})
+
+-- Picture-in-Picture windows float and stay pinned in the bottom-right corner
+hl.window_rule({
+    name              = "pip-floating",
+    match             = { title = "^(Picture-in-Picture)$" },
+    float             = true,
+    pin               = true,
+    keep_aspect_ratio = true,
+    opacity           = "1.0 override 1.0 override",
+    no_dim            = true,
+    size              = "480 270",
+    move              = "monitor_w-500 monitor_h-290",
+})
 
 -- Layer rules also return a handle.
 -- local overlayLayerRule = hl.layer_rule({

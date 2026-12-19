@@ -46,12 +46,21 @@ call plug#begin(has('nvim') ? stdpath('data') . '/plugged' : '~/.vim/plugged')
   Plug 'tpope/vim-fugitive'                     " Git integration (:G, :Git)
   Plug 'airblade/vim-gitgutter'                 " Git diff signs in signcolumn
   Plug 'christoomey/vim-tmux-navigator'         " C-h/j/k/l across vim splits and tmux panes
+  Plug 'neoclide/coc.nvim', {'branch': 'release'} " VS Code-style IntelliSense (LSP + autocomplete)
 call plug#end()
 
 " --- 3. Color Theme & Display ------------------------------------------------
 let g:solarized_termcolors = 256
 
 function! s:SystemColorScheme() abort
+  let l:state_file = expand('~/.local/state/alihypr/theme-mode')
+  if filereadable(l:state_file)
+    let l:lines = readfile(l:state_file, '', 1)
+    if !empty(l:lines) && l:lines[0] ==# 'light'
+      return 'light'
+    endif
+    return 'dark'
+  endif
   if executable('dbus-send')
     let l:out = system('dbus-send --session --print-reply=literal --dest=org.freedesktop.portal.Desktop /org/freedesktop/portal/desktop org.freedesktop.portal.Settings.Read string:org.freedesktop.appearance string:color-scheme 2>/dev/null')
     if l:out =~# 'uint32\s\+2\>'
@@ -148,6 +157,59 @@ nnoremap <leader>q :q<CR>
 nnoremap <leader>h :nohlsearch<CR>
 nnoremap <leader>f :Files<CR>
 nnoremap <leader>b :Buffers<CR>
+
+" --- 5b. IntelliSense / Autocomplete (coc.nvim) -------------------------------
+set updatetime=300
+set shortmess+=c
+
+let g:coc_global_extensions = [
+      \ 'coc-json',
+      \ 'coc-pyright',
+      \ 'coc-tsserver',
+      \ 'coc-clangd',
+      \ 'coc-sh',
+      \ 'coc-yaml',
+      \ 'coc-lua',
+      \ 'coc-snippets',
+      \ ]
+
+" Tab / Shift-Tab to navigate completion menu, Enter to confirm
+inoremap <silent><expr> <TAB>
+      \ coc#pum#visible() ? coc#pum#next(1) :
+      \ CheckBackspace() ? "\<Tab>" :
+      \ coc#refresh()
+inoremap <expr><S-TAB> coc#pum#visible() ? coc#pum#prev(1) : "\<C-h>"
+inoremap <silent><expr> <CR> coc#pum#visible() ? coc#pum#confirm() : "\<CR>"
+
+function! CheckBackspace() abort
+  let col = col('.') - 1
+  return !col || getline('.')[col - 1] =~# '\s'
+endfunction
+
+" Manually trigger completion
+inoremap <silent><expr> <c-space> coc#refresh()
+
+" LSP navigation & actions
+nmap <silent> gd <Plug>(coc-definition)
+nmap <silent> gy <Plug>(coc-type-definition)
+nmap <silent> gi <Plug>(coc-implementation)
+nmap <silent> gr <Plug>(coc-references)
+nmap <silent> [g <Plug>(coc-diagnostic-prev)
+nmap <silent> ]g <Plug>(coc-diagnostic-next)
+nmap <leader>rn <Plug>(coc-rename)
+xmap <leader>ca <Plug>(coc-codeaction-selected)
+nmap <leader>ca <Plug>(coc-codeaction-selected)
+nnoremap <silent> <leader>d :<C-u>CocList diagnostics<cr>
+
+" Show hover documentation with K
+nnoremap <silent> K :call ShowDocumentation()<CR>
+function! ShowDocumentation()
+  if CocAction('hasProvider', 'hover')
+    call CocActionAsync('doHover')
+  else
+    call feedkeys('K', 'in')
+  endif
+endfunction
 
 " --- 6. Status Line ---------------------------------------------------------
 set laststatus=2
