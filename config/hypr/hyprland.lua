@@ -54,7 +54,7 @@ local themeScript = os.getenv("HOME") .. "/.config/hypr/theme.py"
 -- end)
 
 hl.on("hyprland.start", function ()
-  hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
+  hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP QT_QPA_PLATFORM QT_QPA_PLATFORMTHEME")
   hl.exec_cmd("systemctl --user start hyprpolkitagent")
   -- Point the colour links at the saved light/dark theme before the bar and
   -- notification daemon read their styles (fast, no reloads).
@@ -88,6 +88,8 @@ hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("XCURSOR_THEME", "Bibata-Modern-Classic")
 hl.env("HYPRCURSOR_THEME", "Bibata-Modern-Classic")
+hl.env("QT_QPA_PLATFORM", "wayland;xcb")
+hl.env("QT_QPA_PLATFORMTHEME", "xdgdesktopportal")
 
 
 -----------------------
