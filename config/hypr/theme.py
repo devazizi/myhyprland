@@ -108,10 +108,14 @@ def link_colors(theme: Theme) -> None:
         link = directory / name
         if link.exists() and not link.is_symlink():
             raise SystemExit(f"theme: {link} is a regular file, refusing to replace it")
-        tmp = directory / f".{name}.tmp"
+        tmp = directory / f".{name}.{os.getpid()}.tmp"
         tmp.unlink(missing_ok=True)
-        tmp.symlink_to(target)  # relative: sibling or child under the same directory
-        os.replace(tmp, link)
+        try:
+            tmp.symlink_to(target)  # relative: sibling or child under the same directory
+            os.replace(tmp, link)
+        except BaseException:
+            tmp.unlink(missing_ok=True)
+            raise
 
 
 def set_desktop_scheme(mode: str) -> None:
@@ -192,7 +196,11 @@ def menu() -> None:
         input="\n".join(lines) + "\n", capture_output=True, text=True)
     if res.returncode != 0 or not res.stdout.strip():
         return  # cancelled
-    choice = THEMES[int(res.stdout.strip())]
+    try:
+        idx = int(res.stdout.strip())
+        choice = THEMES[idx]
+    except (ValueError, IndexError):
+        return
     if choice.id != current.id:
         apply(choice)
 

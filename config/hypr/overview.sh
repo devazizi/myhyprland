@@ -3,7 +3,9 @@
 # with app icons. Pick one to jump to it (switches workspace/monitor).
 set -euo pipefail
 
-mapfile -t rows < <(hyprctl clients -j | jq -r '
+clients_json=$(hyprctl clients -j 2>/dev/null || true)
+[ -n "$clients_json" ] || { notify-send -a Overview "Overview" "Could not query windows"; exit 1; }
+mapfile -t rows < <(printf '%s' "$clients_json" | jq -r '
   map(select(.mapped and .workspace.id > 0))
   | sort_by(.workspace.id, .at[1], .at[0])[]
   | [.address, (.workspace.id|tostring), .class, (.title | gsub("[\n\t]"; " ") | gsub("[‎‏⁦-⁩]"; ""))] | @tsv')
@@ -24,4 +26,5 @@ idx=$(
 [ -n "$idx" ] || exit 0
 
 addr=$(cut -f1 <<<"${rows[$idx]}")
+[[ $addr =~ ^0x[0-9a-fA-F]+$ ]] || exit 1
 hyprctl dispatch "hl.dsp.focus({ window = \"address:$addr\" })" >/dev/null

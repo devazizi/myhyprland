@@ -35,7 +35,11 @@ if [ "${1:-}" = "watch" ]; then
   echo "$$" > "$pidfile"
   trap 'rm -f "$pidfile"' EXIT
 
-  # Set an initial wallpaper immediately, then rotate every $interval seconds.
+  # Wait for awww-daemon to become ready before setting the initial wallpaper.
+  for _ in $(seq 1 30); do
+    awww query >/dev/null 2>&1 && break
+    sleep 0.5
+  done
   "$0" || true
   while pgrep -x awww-daemon >/dev/null 2>&1; do
     sleep "$interval"
@@ -64,10 +68,15 @@ if [ "${1:-}" = "menu" ]; then
   chosen_path="$dir/$chosen"
   [ -f "$chosen_path" ] || exit 1
   read -r cx cy < <(hyprctl cursorpos 2>/dev/null | tr -d ',' || echo "0 0")
-  hyprctl monitors -j | jq -r '.[] | "\(.name) \(.x) \(.y) \(.focused)"' |
+  [[ "${cx:-}" =~ ^-?[0-9]+$ && "${cy:-}" =~ ^-?[0-9]+$ ]] || { cx=0; cy=0; }
+  monitors_json=$(hyprctl monitors -j 2>/dev/null || true)
+  [ -n "$monitors_json" ] || exit 0
+  printf '%s' "$monitors_json" | jq -r '.[] | "\(.name) \(.x) \(.y) \(.focused)"' |
   while read -r name mx my focused; do
     pos="center"
-    [ "$focused" = "true" ] && pos="$((cx - mx)),$((cy - my))"
+    if [ "$focused" = "true" ] && [[ "${mx:-}" =~ ^-?[0-9]+$ && "${my:-}" =~ ^-?[0-9]+$ ]]; then
+      pos="$((cx - mx)),$((cy - my))"
+    fi
     awww img -o "$name" "$chosen_path" \
       --transition-type grow \
       --transition-pos "$pos" --invert-y \
@@ -90,8 +99,11 @@ pick() {
 }
 
 read -r cx cy < <(hyprctl cursorpos 2>/dev/null | tr -d ',' || echo "0 0")
+[[ "${cx:-}" =~ ^-?[0-9]+$ && "${cy:-}" =~ ^-?[0-9]+$ ]] || { cx=0; cy=0; }
 
-hyprctl monitors -j | jq -r '.[] | "\(.name) \(.transform) \(.x) \(.y) \(.focused)"' |
+monitors_json=$(hyprctl monitors -j 2>/dev/null || true)
+[ -n "$monitors_json" ] || exit 0
+printf '%s' "$monitors_json" | jq -r '.[] | "\(.name) \(.transform) \(.x) \(.y) \(.focused)"' |
 while read -r name transform mx my focused; do
   if (( transform % 2 == 1 )); then
     img=$(pick "$name" "${portrait[@]}")
@@ -100,7 +112,7 @@ while read -r name transform mx my focused; do
   fi
 
   pos="center"
-  if [ "$focused" = "true" ]; then
+  if [ "$focused" = "true" ] && [[ "${mx:-}" =~ ^-?[0-9]+$ && "${my:-}" =~ ^-?[0-9]+$ ]]; then
     # Cursor position relative to this monitor; hyprctl's origin is top-left.
     pos="$((cx - mx)),$((cy - my))"
   fi

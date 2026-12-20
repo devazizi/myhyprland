@@ -16,6 +16,7 @@ file="$dir/Screenshot_$(date +%Y%m%d_%H%M%S).png"
 case "$mode" in
   screen)
     output=$(hyprctl monitors -j | jq -r '.[] | select(.focused) | .name')
+    [ -n "$output" ] || { notify-send -a Screenshot "Screenshot" "No focused monitor"; exit 1; }
     grim -o "$output" "$file"
     ;;
   window)

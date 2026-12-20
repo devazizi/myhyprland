@@ -16,6 +16,8 @@ done
 [ "$full" -gt 0 ] || exit 0
 
 pct=$((now * 100 / full))
+(( pct < 0 )) && pct=0
+(( pct > 100 )) && pct=100
 icons=(󰂎 󰁺 󰁻 󰁼 󰁽 󰁾 󰁿 󰂀 󰂁 󰂂 󰁹)
 icon=${icons[$((pct / 10))]}
 [ "$charging" = 1 ] && icon=󰂄

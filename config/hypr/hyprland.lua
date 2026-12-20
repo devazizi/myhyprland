@@ -23,8 +23,13 @@
 
 -- nwg-displays writes these files when you apply a layout.
 -- Keep monitor and workspace settings in the GUI-managed files.
-require("monitors")
-require("workspaces")
+-- Guard with pcall so a half-written or missing layout file never breaks startup.
+for _, mod in ipairs({ "monitors", "workspaces" }) do
+    local okMod, errMod = pcall(require, mod)
+    if not okMod then
+        io.stderr:write("hyprland.lua: failed to load " .. mod .. ": " .. tostring(errMod) .. "\n")
+    end
+end
 
 ---------------------
 ---- MY PROGRAMS ----
@@ -54,12 +59,16 @@ local themeScript = os.getenv("HOME") .. "/.config/hypr/theme.py"
 -- end)
 
 hl.on("hyprland.start", function ()
-  hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP QT_QPA_PLATFORM QT_QPA_PLATFORMTHEME")
-  hl.exec_cmd("systemctl --user start hyprpolkitagent")
-  -- Point the colour links at the saved light/dark theme before the bar and
-  -- notification daemon read their styles (fast, no reloads).
-  hl.exec_cmd(themeScript .. " ensure; waybar")
-  hl.exec_cmd(themeScript .. " ensure; swaync")
+  -- Export WAYLAND_DISPLAY before starting systemd user services (hyprpolkitagent,
+  -- swaync) so they never race startup; systemd manages Restart=on-failure for both.
+  hl.exec_cmd(
+    "dbus-update-activation-environment --systemd WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP QT_QPA_PLATFORM QT_QPA_PLATFORMTHEME"
+    .. " && (" .. themeScript .. " ensure || true)"
+    .. " && systemctl --user start hyprpolkitagent swaync"
+  )
+  -- Point the colour links at the saved light/dark theme before the bar reads
+  -- its style; non-fatal so a theme error never leaves you without a bar.
+  hl.exec_cmd(themeScript .. " ensure || true; waybar")
   hl.exec_cmd("nm-applet --indicator")  -- Wi-Fi/VPN tray icon
   hl.exec_cmd("command -v blueman-applet >/dev/null && blueman-applet")  -- Bluetooth tray + pairing prompts
   -- Clipboard history (cliphist) for text and images, and keep the clipboard
@@ -67,14 +76,14 @@ hl.on("hyprland.start", function ()
   hl.exec_cmd("wl-paste --type text --watch cliphist store")
   hl.exec_cmd("wl-paste --type image --watch cliphist store")
   hl.exec_cmd("wl-clip-persist --clipboard regular")
-  -- Wallpaper daemon; the script sets an initial wallpaper once it is up.
+  -- Wallpaper daemon; wallpaper.sh watch waits until awww-daemon is ready.
   hl.exec_cmd("awww-daemon")
   hl.exec_cmd("command -v swayosd-server >/dev/null && swayosd-server")  -- volume/brightness popups
   -- Night light follows ~/.config/hypr/hyprsunset.conf; Super+N overrides it.
   -- Only one instance: a second hyprsunset exits and races the first.
   hl.exec_cmd("hyprsunset")
   hl.exec_cmd("hypridle")  -- dim/lock/screen-off/suspend: ~/.config/hypr/hypridle.conf
-  hl.exec_cmd("sleep 1 && " .. wallpaperScript .. " watch 600")
+  hl.exec_cmd(wallpaperScript .. " watch 600")
 end)
 
 
@@ -265,8 +274,9 @@ hl.config({
 
 hl.config({
     misc = {
-        force_default_wallpaper = 0,   -- Set to 0 or 1 to disable the anime mascot wallpapers
-        disable_hyprland_logo   = true, -- awww-daemon handles wallpapers
+        force_default_wallpaper    = 0,    -- Set to 0 or 1 to disable the anime mascot wallpapers
+        disable_hyprland_logo      = true, -- awww-daemon handles wallpapers
+        allow_session_lock_restore = true, -- allow restarting hyprlock if it crashes while locked
     },
 })
 
