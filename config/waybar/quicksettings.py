@@ -17,9 +17,9 @@ focused monitor.
               Power Mode, Night Light, Dark Style, Do Not Disturb,
               Microphone, Airplane Mode
 
-Backends: nmcli, bluetoothctl, wpctl/pactl, brightnessctl, powerprofilesctl,
-rfkill, swaync-client, ~/.config/hypr/nightlight.sh and theme.py. Every
-command runs asynchronously, so a slow scan or Bluetooth connect never
+Backends: nmcli, bluetoothctl, wpctl/pactl, brightnessctl,
+power-profiles-daemon (D-Bus), rfkill, swaync-client, ~/.config/hypr/nightlight.sh
+and theme.py. Every command runs asynchronously, so a slow scan or Bluetooth connect never
 freezes the panel. Apps are started through Hyprland (hyprctl dispatch) so
 they outlive the panel and run in the normal session.
 
@@ -43,14 +43,17 @@ WAYBAR_DIR = HOME / ".config" / "waybar"
 HYPR_DIR = HOME / ".config" / "hypr"
 LAYER_SHELL_LIB = "/usr/lib/libgtk4-layer-shell.so"
 APP_ID = "ir.alihypr.QuickSettings"
-CARD_WIDTH = 380
+CARD_WIDTH = 392
+PPD_BUS = "org.freedesktop.UPower.PowerProfiles"
+PPD_PATH = "/org/freedesktop/UPower/PowerProfiles"
+DBUS_PROPS = "org.freedesktop.DBus.Properties"
 
 # Nerd Font (Material Design) glyphs, written as escapes so editors keep them.
 I = {
     "wifi": ["\U000F091F", "\U000F0922", "\U000F0925", "\U000F0928"], "wifi_off": "\U000F092D",
     "lock": "\U000F033E", "bt": "\U000F00AF", "bt_off": "\U000F00B2", "bt_on": "\U000F00B1",
     "vol": ["\U000F057F", "\U000F0580", "\U000F057E"], "mute": "\U000F075F",
-    "bright": "\U000F00E0", "night": "\U000F0594", "dark": "\U000F050E", "power_mode": "\U000F04C5",
+    "bright": "\U000F00E0", "bright_ext": "\U000F0379", "night": "\U000F0594", "dark": "\U000F050E", "power_mode": "\U000F04C5",
     "dnd": "\U000F009B", "bell": "\U000F009A", "plane": "\U000F001D",
     "mic": "\U000F036C", "mic_off": "\U000F036D", "next": "\U000F0142", "back": "\U000F0141",
     "check": "\U000F012C", "camera": "\U000F0100", "cog": "\U000F0493", "power": "\U000F0425",
@@ -66,10 +69,12 @@ def theme_colors() -> dict[str, str]:
     css = WAYBAR_DIR / "colors.css"
     if not css.exists():
         theme_file = STATE_DIR / "theme"
-        theme = theme_file.read_text().strip() if theme_file.exists() else "light"
-        css = WAYBAR_DIR / f"colors-{theme}.css"
+        theme = theme_file.read_text().strip() if theme_file.exists() else "gruvbox-light"
+        if theme in ("light", "dark"):
+            theme = f"gruvbox-{theme}"
+        css = WAYBAR_DIR / "themes" / f"{theme}.css"
     if not css.exists():
-        css = WAYBAR_DIR / "colors-light.css"
+        css = WAYBAR_DIR / "themes" / "gruvbox-light.css"
     return dict(re.findall(r"@define-color\s+(\w+)\s+(#[0-9a-fA-F]{6})", css.read_text()))
 
 
@@ -98,94 +103,217 @@ def uptime() -> str:
     return "up " + (f"{d}d {h}h" if d else f"{h}h {m}m" if h else f"{m}m")
 
 
+def _is_dark(hex_color: str) -> bool:
+    h = hex_color.lstrip("#")
+    r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+    return (0.299 * r + 0.587 * g + 0.114 * b) < 128
+
+
 def css(c: dict[str, str]) -> str:
-    accent, accent2 = c["mauve"], c["green"]
+    dark = _is_dark(c["base"])
+    base = c["base"]
+    mantle = c["mantle"]
+    surf0 = c["surface0"]
+    surf1 = c["surface1"]
+    muted = c["overlay0"]
+    text = c["text"]
+    subtext = c["subtext"]
+    yellow = c["yellow"]
+    peach = c["peach"]
+    teal = c["teal"]
+    blue = c["blue"]
+    green = c["green"]
+    pink = c["pink"]
+    red = c["red"]
+
+    card_bg = f"alpha({base}, 0.93)" if dark else f"alpha({base}, 0.95)"
+    card_border = f"alpha({surf1}, 0.55)" if dark else f"alpha({muted}, 0.28)"
+    card_shadow = "0 18px 44px alpha(black, 0.45)" if dark else "0 14px 34px alpha(black, 0.18)"
+    surf_bg = f"alpha({mantle}, 0.85)" if dark else f"alpha({mantle}, 0.72)"
+    surf_border = f"alpha({surf1}, 0.35)" if dark else f"alpha({muted}, 0.18)"
+    tile_bg = f"alpha({mantle}, 0.72)" if dark else f"alpha({mantle}, 0.62)"
+    tile_border = f"alpha({surf1}, 0.32)" if dark else f"alpha({muted}, 0.18)"
+    tile_on_a = "0.20" if dark else "0.13"
+    tile_on_border_a = "0.42" if dark else "0.34"
+    tile_on_hover_a = "0.26" if dark else "0.19"
+    btn_bg = f"alpha({mantle}, 0.90)" if dark else f"alpha({mantle}, 0.78)"
+    track_bg = f"alpha({surf1}, 0.45)" if dark else f"alpha({muted}, 0.22)"
+
+    def tile_accent(cls: str, color: str) -> str:
+        return f"""
+    .tile.{cls}.on {{
+      background-color: alpha({color}, {tile_on_a});
+      box-shadow: inset 0 0 0 1px alpha({color}, {tile_on_border_a});
+    }}
+    .tile.{cls}.on button.main:hover,
+    .tile.{cls}.on button.tarrow:hover {{
+      background-color: alpha({color}, {tile_on_hover_a});
+    }}
+    .tile.{cls}.on .badge {{
+      background-color: {color};
+      color: {base};
+    }}
+    .tile.{cls}.on .sub {{
+      color: {color};
+      font-weight: 600;
+    }}"""
+
+    tile_styles = "".join([
+        tile_accent("wifi", blue),
+        tile_accent("bt", teal),
+        tile_accent("power", peach),
+        tile_accent("power.saver", green),
+        tile_accent("night", yellow),
+        tile_accent("dark", pink),
+        tile_accent("dnd", pink),
+        tile_accent("mic", green),
+        tile_accent("plane", peach),
+    ])
+
     return f"""
     window.qs {{ background: transparent; }}
     @keyframes qs-pop {{
-      from {{ opacity: 0; transform: translateY(-10px) scale(0.97); }}
+      from {{ opacity: 0; transform: translateY(-8px) scale(0.98); }}
       to   {{ opacity: 1; transform: none; }}
     }}
     .card {{
-      background-color: alpha({c['base']}, 0.84);
-      background-image: linear-gradient(155deg, alpha({accent}, 0.12), transparent 45%);
-      color: {c['text']};
-      border-radius: 22px; padding: 14px;
-      box-shadow: 0 20px 48px alpha(black, 0.38), inset 0 0 0 1px alpha({accent}, 0.24);
+      background-color: {card_bg};
+      color: {text};
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: {card_shadow}, inset 0 0 0 1px {card_border};
       margin: 6px 18px 30px 18px;   /* room for the shadow */
-      font-family: "Noto Sans", "Vazirmatn", sans-serif; font-size: 13px;
-      animation: qs-pop 200ms cubic-bezier(0.22, 1, 0.36, 1);
+      font-family: "Noto Sans", "Vazirmatn", sans-serif;
+      font-size: 13px;
+      animation: qs-pop 190ms cubic-bezier(0.22, 1, 0.36, 1);
     }}
-    .icon {{ font-family: "JetBrainsMono Nerd Font"; font-size: 16px; }}
-    .muted {{ color: {c['overlay0']}; }}
+    .icon {{ font-family: "JetBrainsMono Nerd Font"; font-size: 15.5px; }}
+    .muted {{ color: {muted}; }}
     .small {{ font-size: 11px; }}
-    .title {{ font-weight: 650; font-size: 12.5px; }}
-    button {{ background: none; border: none; box-shadow: none; outline: none; color: {c['text']};
-              padding: 0; min-height: 0; min-width: 0; transition: all 180ms cubic-bezier(0.22, 1, 0.36, 1); }}
+    .title {{ font-weight: 650; font-size: 12.5px; color: {text}; }}
+    button {{
+      background: none; border: none; box-shadow: none; outline: none;
+      color: {text}; padding: 0; min-height: 0; min-width: 0;
+      transition: all 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }}
 
     /* header */
-    .avatar {{ min-width: 36px; min-height: 36px; border-radius: 12px;
-               background-image: linear-gradient(135deg, {accent}, {accent2});
-               color: {c['base']}; font-size: 16px; font-weight: 800; }}
-    .who {{ font-size: 13.5px; font-weight: 700; }}
-    .meta {{ font-size: 11px; color: {c['overlay0']}; }}
-    .meta .icon {{ font-size: 11.5px; }}
-    button.round {{ min-width: 32px; min-height: 32px; border-radius: 10px;
-                    background: alpha({c['surface0']}, 0.72);
-                    box-shadow: inset 0 0 0 1px alpha({c['overlay0']}, 0.16); }}
-    button.round:hover {{ background: alpha({c['surface1']}, 0.9); }}
-    button.round.danger:hover {{ background: {c['red']}; color: {c['base']}; }}
+    .avatar {{
+      min-width: 38px; min-height: 38px; border-radius: 999px;
+      background-color: alpha({yellow}, 0.18);
+      box-shadow: inset 0 0 0 1px alpha({yellow}, 0.34);
+      color: {yellow};
+      font-size: 15px; font-weight: 800;
+    }}
+    .who {{ font-size: 14px; font-weight: 700; color: {text}; }}
+    .meta {{ font-size: 11px; color: {subtext}; }}
+    .meta .icon {{ font-size: 11.5px; color: {green}; }}
+    button.round {{
+      min-width: 32px; min-height: 32px; border-radius: 999px;
+      background-color: {btn_bg};
+      box-shadow: inset 0 0 0 1px {surf_border};
+      color: {subtext};
+    }}
+    button.round:hover {{ background-color: {surf0}; color: {text}; }}
+    button.round.danger:hover {{
+      background-color: {red}; color: {base};
+      box-shadow: inset 0 0 0 1px {red};
+    }}
 
     /* slider section */
-    .section {{ background: alpha({c['surface0']}, 0.52); border-radius: 16px; padding: 6px 10px;
-                box-shadow: inset 0 0 0 1px alpha({c['overlay0']}, 0.14); }}
-    .slider-row {{ min-height: 38px; }}
-    button.slider-icon {{ min-width: 32px; min-height: 32px; border-radius: 10px; }}
-    button.slider-icon:hover, button.arrow:hover {{ background: alpha({c['surface1']}, 0.85); }}
-    button.arrow {{ min-width: 28px; min-height: 28px; border-radius: 9px; }}
-    .pct {{ min-width: 38px; font-size: 11px; font-weight: 700; color: {c['subtext']}; }}
+    .section {{
+      background-color: {surf_bg};
+      border-radius: 16px;
+      padding: 8px 12px;
+      box-shadow: inset 0 0 0 1px {surf_border};
+    }}
+    .slider-row {{ min-height: 36px; }}
+    button.slider-icon {{
+      min-width: 30px; min-height: 30px; border-radius: 999px;
+      color: {subtext};
+    }}
+    button.slider-icon:hover, button.arrow:hover {{
+      background-color: alpha({surf1}, 0.45);
+      color: {text};
+    }}
+    button.slider-icon.vol {{ color: {teal}; }}
+    button.slider-icon.bright {{ color: {yellow}; }}
+    button.arrow {{ min-width: 28px; min-height: 28px; border-radius: 999px; color: {subtext}; }}
+    .pct {{
+      min-width: 38px; font-size: 11px; font-weight: 700; color: {subtext};
+      font-feature-settings: "tnum";
+    }}
     scale {{ padding: 0 8px; }}
-    scale trough {{ min-height: 10px; border-radius: 999px; background: alpha({c['overlay0']}, 0.24); }}
-    scale highlight {{ border-radius: 999px; background-image: linear-gradient(90deg, {accent}, {accent2}); }}
-    scale slider {{ min-width: 14px; min-height: 14px; margin: -2px; border-radius: 999px;
-                    background: {c['text']}; border: 2px solid {accent};
-                    box-shadow: 0 2px 6px alpha(black, 0.30); transition: all 140ms ease; }}
-    scale slider:hover {{ min-width: 17px; min-height: 17px; margin: -3.5px; background: {c['base']}; border-width: 3px; }}
+    scale trough {{
+      min-height: 6px; border-radius: 999px;
+      background-color: {track_bg};
+    }}
+    scale.vol highlight {{ border-radius: 999px; background-color: {teal}; }}
+    scale.bright highlight {{ border-radius: 999px; background-color: {yellow}; }}
+    scale slider {{
+      min-width: 15px; min-height: 15px; margin: -4.5px;
+      border-radius: 999px;
+      background-color: {base};
+      border: 2px solid {muted};
+      box-shadow: 0 1px 4px alpha(black, 0.24);
+      transition: all 140ms ease;
+    }}
+    scale.vol slider {{ border-color: {teal}; }}
+    scale.bright slider {{ border-color: {yellow}; }}
+    scale slider:hover {{ min-width: 18px; min-height: 18px; margin: -6px; border-width: 2.5px; }}
 
     /* toggle tiles */
-    .tile {{ border-radius: 14px; background: alpha({c['surface0']}, 0.58); min-height: 52px;
-             box-shadow: inset 0 0 0 1px alpha({c['overlay0']}, 0.16);
-             transition: all 200ms cubic-bezier(0.22, 1, 0.36, 1); }}
-    .tile button.main {{ border-radius: 14px; padding: 0 6px 0 8px; }}
-    .tile button.main:hover, .tile button.tarrow:hover {{ background: alpha({c['text']}, 0.06); }}
-    .tile button.tarrow {{ border-radius: 10px; min-width: 28px; min-height: 28px; margin: 0 8px 0 0; }}
-    .badge {{ min-width: 32px; min-height: 32px; border-radius: 10px; background: alpha({c['overlay0']}, 0.16); }}
-    .tile.on {{ background-image: linear-gradient(135deg, {accent}, mix({accent}, {accent2}, 0.55));
-                box-shadow: 0 6px 16px alpha({accent}, 0.26), inset 0 1px 0 0 alpha(white, 0.18); }}
-    .tile.on .badge {{ background: alpha({c['base']}, 0.20); }}
-    .tile.on button, .tile.on label {{ color: {c['base']}; }}
-    .tile.on button.main:hover, .tile.on button.tarrow:hover {{ background: alpha({c['base']}, 0.14); }}
-    .tile .sub {{ font-size: 11px; }}
-    .tile.on .sub {{ color: alpha({c['base']}, 0.85); }}
-    .tile:not(.on) .sub {{ color: {c['overlay0']}; }}
+    .tile {{
+      border-radius: 16px;
+      background-color: {tile_bg};
+      min-height: 56px;
+      box-shadow: inset 0 0 0 1px {tile_border};
+      transition: all 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }}
+    .tile button.main {{ border-radius: 16px; padding: 0 6px 0 10px; }}
+    .tile button.main:hover, .tile button.tarrow:hover {{
+      background-color: alpha({text}, 0.05);
+    }}
+    .tile button.tarrow {{
+      border-radius: 999px; min-width: 26px; min-height: 26px;
+      margin: 0 8px 0 0; color: {subtext};
+    }}
+    .badge {{
+      min-width: 34px; min-height: 34px; border-radius: 999px;
+      background-color: alpha({muted}, 0.14);
+      color: {subtext};
+      font-size: 15px;
+    }}
+    .tile .sub {{ font-size: 11px; color: {muted}; }}
+    {tile_styles}
 
     /* sub pages */
-    .page-title {{ font-size: 16px; font-weight: 800; }}
-    button.row {{ border-radius: 14px; padding: 7px 10px 7px 7px; }}
-    button.row:hover {{ background: {c['surface0']}; }}
-    button.row.active {{ background: alpha({accent}, 0.13); }}
-    button.row.active label {{ color: {accent}; font-weight: 700; }}
-    .rowbadge {{ min-width: 32px; min-height: 32px; border-radius: 999px; background: {c['surface0']}; }}
-    button.row.active .rowbadge {{ background: {accent}; }}
-    button.row.active .rowbadge {{ color: {c['base']}; }}
-    button.act {{ border-radius: 14px; padding: 9px 12px; color: {accent}; font-weight: 700; }}
-    button.act:hover {{ background: alpha({accent}, 0.10); }}
-    .sep {{ background: alpha({c['overlay0']}, 0.22); min-height: 1px; margin: 6px 0; }}
-    switch {{ border-radius: 999px; background: alpha({c['overlay0']}, 0.35); border: none; min-height: 26px; }}
-    switch:checked {{ background-image: linear-gradient(90deg, {accent}, {accent2}); }}
-    switch slider {{ border-radius: 999px; background: {c['base']}; border: none;
-                     box-shadow: 0 1px 4px alpha(black, 0.3); min-width: 22px; min-height: 22px; }}
-    .status {{ font-size: 11px; color: {c['overlay0']}; }}
+    .page-title {{ font-size: 15.5px; font-weight: 800; color: {text}; }}
+    button.row {{ border-radius: 12px; padding: 7px 10px 7px 8px; }}
+    button.row:hover {{ background-color: {surf_bg}; }}
+    button.row.active {{ background-color: alpha({teal}, 0.14); }}
+    button.row.active label {{ color: {teal}; font-weight: 700; }}
+    .rowbadge {{
+      min-width: 32px; min-height: 32px; border-radius: 999px;
+      background-color: {surf_bg}; color: {subtext};
+    }}
+    button.row.active .rowbadge {{ background-color: {teal}; color: {base}; }}
+    button.act {{
+      border-radius: 12px; padding: 9px 12px;
+      color: {blue}; font-weight: 700;
+    }}
+    button.act:hover {{ background-color: alpha({blue}, 0.10); }}
+    .sep {{ background-color: {surf_border}; min-height: 1px; margin: 6px 0; }}
+    switch {{
+      border-radius: 999px; background-color: {track_bg};
+      border: none; min-height: 24px;
+    }}
+    switch:checked {{ background-color: {teal}; }}
+    switch slider {{
+      border-radius: 999px; background-color: {base}; border: none;
+      box-shadow: 0 1px 3px alpha(black, 0.25); min-width: 20px; min-height: 20px;
+    }}
+    .status {{ font-size: 11px; color: {muted}; }}
     """
 
 
@@ -212,8 +340,8 @@ def main() -> int:
     class Tile(Gtk.Box):
         """GNOME-style pill toggle: icon + title/subtitle, optional arrow."""
 
-        def __init__(self, glyph: str, title: str, on_toggle, on_arrow=None) -> None:
-            super().__init__(css_classes=["tile"], hexpand=True)
+        def __init__(self, glyph: str, title: str, on_toggle, on_arrow=None, kind: str = "") -> None:
+            super().__init__(css_classes=["tile"] + ([kind] if kind else []), hexpand=True)
             inner = Gtk.Box(spacing=10)
             # The icon label is the circular badge itself (centred, fixed size).
             self.icon = icon(glyph, "badge")
@@ -247,6 +375,9 @@ def main() -> int:
             self.pending: dict[str, int] = {}     # slider -> debounce source id
             self.updating = False
             self.state: dict = {}
+            self.ppd_proxy = None
+            self.ppd_loading = False
+            self.power_seq = 0
             self.start_page = sys.argv[1] if len(sys.argv) > 1 else "main"
 
         # ---------------------------------------------------------- helpers
@@ -333,7 +464,7 @@ def main() -> int:
             win.present()
             # No initial focus: Space/Enter must never hit the first button.
             GLib.idle_add(lambda: win.set_focus(None) or False)
-            self.refresh()
+            self.refresh(include_ext=True)
             if self.start_page in ("wifi", "bt", "audio"):
                 self.stack.set_transition_type(Gtk.StackTransitionType.NONE)
                 self.open_page(self.start_page)
@@ -383,9 +514,9 @@ def main() -> int:
 
         # ---------------------------------------------------------- main page
         def build_main(self) -> Gtk.Widget:
-            page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+            page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
 
-            top = Gtk.Box(spacing=8)
+            top = Gtk.Box(spacing=10)
             user = os.environ.get("USER", "user")
             top.append(Gtk.Label(label=user[:1].upper(), css_classes=["avatar"], valign=Gtk.Align.CENTER))
             who = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER, hexpand=True)
@@ -397,6 +528,7 @@ def main() -> int:
             self.batt_box.append(self.batt_label)
             who.append(self.batt_box)
             top.append(who)
+            actions = Gtk.Box(spacing=6, valign=Gtk.Align.CENTER)
             for glyph, tip, action in (
                 (I["camera"], "Screenshot (area)", lambda: self.launch(f"sleep 0.4; {HYPR_DIR}/screenshot.sh area")),
                 (I["cog"], "Settings", lambda: self.launch("systemsettings")),
@@ -406,16 +538,18 @@ def main() -> int:
                 b = Gtk.Button(child=icon(glyph), tooltip_text=tip,
                                css_classes=["round"] + (["danger"] if glyph == I["power"] else []))
                 b.connect("clicked", lambda _b, a=action: a())
-                top.append(b)
+                actions.append(b)
+            top.append(actions)
             page.append(top)
 
             # Sliders share one soft section. Volume: icon mutes, arrow = output list.
-            section = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, css_classes=["section"])
+            section = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, css_classes=["section"])
             row = Gtk.Box(spacing=2, css_classes=["slider-row"])
-            self.vol_btn = Gtk.Button(child=icon(I["vol"][2]), css_classes=["slider-icon"], tooltip_text="Mute")
+            self.vol_btn = Gtk.Button(child=icon(I["vol"][2]), css_classes=["slider-icon", "vol"], tooltip_text="Mute")
             self.vol_btn.connect("clicked", lambda _b: self.sh(
                 ["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"], lambda *_: self.refresh()))
             self.vol = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 100, 1)
+            self.vol.add_css_class("vol")
             self.vol.set_hexpand(True)
             self.vol.set_draw_value(False)
             self.vol.connect("value-changed", lambda s: self.slider_changed("vol", s.get_value()))
@@ -429,29 +563,46 @@ def main() -> int:
             section.append(row)
 
             row = Gtk.Box(spacing=2, css_classes=["slider-row"])
-            row.append(Gtk.Button(child=icon(I["bright"]), css_classes=["slider-icon"], can_target=False))
+            row.append(Gtk.Button(child=icon(I["bright"]), css_classes=["slider-icon", "bright"],
+                                  tooltip_text="Laptop brightness", can_target=False))
             self.bright = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 1, 100, 1)
+            self.bright.add_css_class("bright")
             self.bright.set_hexpand(True)
             self.bright.set_draw_value(False)
             self.bright.connect("value-changed", lambda s: self.slider_changed("bright", s.get_value()))
             self.bright_pct = label("", "pct", xalign=1)
             row.append(self.bright)
             row.append(self.bright_pct)
-            row.append(Gtk.Box(width_request=30))  # line up with the volume row
+            row.append(Gtk.Box(width_request=28))  # match arrow button width
             section.append(row)
+
+            # External monitor slider (DDC/CI via brightness.sh); shown when available.
+            self.ext_row = Gtk.Box(spacing=2, css_classes=["slider-row"], visible=False)
+            self.ext_row.append(Gtk.Button(child=icon(I["bright_ext"]), css_classes=["slider-icon", "bright"],
+                                           tooltip_text="External monitor brightness", can_target=False))
+            self.ext_bright = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 1, 100, 1)
+            self.ext_bright.add_css_class("bright")
+            self.ext_bright.set_hexpand(True)
+            self.ext_bright.set_draw_value(False)
+            self.ext_bright.connect("value-changed", lambda s: self.slider_changed("ext_bright", s.get_value()))
+            self.ext_bright_pct = label("", "pct", xalign=1)
+            self.ext_row.append(self.ext_bright)
+            self.ext_row.append(self.ext_bright_pct)
+            self.ext_row.append(Gtk.Box(width_request=28))  # match arrow button width
+            section.append(self.ext_row)
             page.append(section)
 
-            grid = Gtk.Grid(column_spacing=10, row_spacing=10, column_homogeneous=True)
-            self.t_wifi = Tile(I["wifi"][3], "Wi-Fi", self.toggle_wifi, lambda: self.open_page("wifi"))
-            self.t_bt = Tile(I["bt"], "Bluetooth", self.toggle_bt, lambda: self.open_page("bt"))
-            self.t_power = Tile(I["power_mode"], "Power Mode", self.cycle_power)
+            grid = Gtk.Grid(column_spacing=8, row_spacing=8, column_homogeneous=True)
+            self.t_wifi = Tile(I["wifi"][3], "Wi-Fi", self.toggle_wifi, lambda: self.open_page("wifi"), kind="wifi")
+            self.t_bt = Tile(I["bt"], "Bluetooth", self.toggle_bt, lambda: self.open_page("bt"), kind="bt")
+            self.t_power = Tile(I["power_mode"], "Power Mode", self.cycle_power, kind="power")
             self.t_night = Tile(I["night"], "Night Light", lambda: self.sh(
-                [str(HYPR_DIR / "nightlight.sh"), "toggle"], lambda *_: self.refresh()))
-            self.t_dark = Tile(I["dark"], "Dark Style", self.toggle_dark)
-            self.t_dnd = Tile(I["dnd"], "Do Not Disturb", self.toggle_dnd)
+                [str(HYPR_DIR / "nightlight.sh"), "toggle"], lambda *_: self.refresh()), kind="night")
+            self.t_dark = Tile(I["dark"], "Dark Style", self.toggle_dark, kind="dark")
+            self.t_dnd = Tile(I["dnd"], "Do Not Disturb", self.toggle_dnd, kind="dnd")
             self.t_mic = Tile(I["mic"], "Microphone", lambda: self.sh(
-                ["wpctl", "set-mute", "@DEFAULT_AUDIO_SOURCE@", "toggle"], lambda *_: self.refresh()))
-            self.t_plane = Tile(I["plane"], "Airplane Mode", self.toggle_airplane)
+                ["wpctl", "set-mute", "@DEFAULT_AUDIO_SOURCE@", "toggle"], lambda *_: self.refresh()), kind="mic")
+            self.t_plane = Tile(I["plane"], "Airplane Mode", self.toggle_airplane, kind="plane")
             tiles = [self.t_wifi, self.t_bt, self.t_power, self.t_night,
                      self.t_dark, self.t_dnd, self.t_mic, self.t_plane]
             for i, t in enumerate(tiles):
@@ -459,10 +610,17 @@ def main() -> int:
             page.append(grid)
             return page
 
+        def slider_pct_label(self, name: str) -> Gtk.Label:
+            if name == "vol":
+                return self.vol_pct
+            if name == "ext_bright":
+                return self.ext_bright_pct
+            return self.bright_pct
+
         def slider_changed(self, name: str, value: float) -> None:
             if self.updating:
                 return
-            (self.vol_pct if name == "vol" else self.bright_pct).set_text(f"{int(value)}%")
+            self.slider_pct_label(name).set_text(f"{int(value)}%")
             self.touched[name] = time.monotonic()
             if name in self.pending:
                 GLib.source_remove(self.pending[name])
@@ -473,17 +631,20 @@ def main() -> int:
                 if name == "vol":
                     self.sh(["wpctl", "set-volume", "-l", "1.0", "@DEFAULT_AUDIO_SINK@", f"{v / 100:.2f}"])
                     self.vol_btn.get_child().set_text(self.vol_glyph(v, False))
+                elif name == "ext_bright":
+                    self.sh([str(HYPR_DIR / "brightness.sh"), "--target", "external", "set", str(max(v, 1))])
                 else:
                     self.sh(["brightnessctl", "-q", "set", f"{max(v, 1)}%"])
                 return False
-            self.pending[name] = GLib.timeout_add(60, apply)
+            delay = 220 if name == "ext_bright" else 60
+            self.pending[name] = GLib.timeout_add(delay, apply)
 
         def set_slider(self, name: str, widget, value: float) -> None:
             if time.monotonic() - self.touched.get(name, 0) < 1.5:
                 return   # the user is dragging it
             self.updating = True
             widget.set_value(value)
-            (self.vol_pct if name == "vol" else self.bright_pct).set_text(f"{int(value)}%")
+            self.slider_pct_label(name).set_text(f"{int(value)}%")
             self.updating = False
 
         @staticmethod
@@ -493,7 +654,7 @@ def main() -> int:
             return I["vol"][0 if v < 34 else 1 if v < 67 else 2]
 
         # ---------------------------------------------------------- state
-        def refresh(self) -> None:
+        def refresh(self, include_ext: bool = False) -> None:
             b = battery()
             if b:
                 pct, charging = b
@@ -518,6 +679,16 @@ def main() -> int:
                 if ok and len(parts) >= 4:
                     self.set_slider("bright", self.bright, int(parts[3].rstrip("%")))
             self.sh(["brightnessctl", "-m"], bright)
+
+            if include_ext:
+                def ext_bright(ok, out):
+                    val = out.strip()
+                    if ok and val.isdigit():
+                        self.set_slider("ext_bright", self.ext_bright, int(val))
+                        self.ext_row.set_visible(True)
+                    else:
+                        self.ext_row.set_visible(False)
+                self.sh([str(HYPR_DIR / "brightness.sh"), "--target", "external", "get"], ext_bright)
 
             def wifi(ok, out):
                 radio = None
@@ -549,13 +720,7 @@ def main() -> int:
                 self.bt_switch_set(powered)
             self.sh(["sh", "-c", "bluetoothctl show; bluetoothctl devices Connected"], bt)
 
-            def power(ok, out):
-                lines = out.splitlines()
-                cur = lines[0].strip() if lines else ""
-                self.state["profiles"] = [p for p in re.findall(r"^\*?\s+([\w-]+):\s*$", out, re.M)]
-                self.state["profile"] = cur
-                self.t_power.set_state(cur != "balanced", PROFILE_NAMES.get(cur, cur or "Unavailable"))
-            self.sh(["sh", "-c", "powerprofilesctl get; powerprofilesctl list"], power)
+            self.refresh_power()
 
             def night(ok, out):
                 on = '"class":"on"' in out.replace(" ", "")
@@ -600,13 +765,73 @@ def main() -> int:
             cmds = ["bluetoothctl power off"] if on else ["rfkill unblock bluetooth", "sleep 0.5", "bluetoothctl power on"]
             self.sh(["sh", "-c", "; ".join(cmds)], lambda *_: self.refresh())
 
+        def apply_power_ui(self, cur: str, profiles: list[str] | None = None) -> None:
+            if profiles is not None:
+                self.state["profiles"] = profiles
+            self.state["profile"] = cur
+            (self.t_power.add_css_class if cur == "power-saver" else self.t_power.remove_css_class)("saver")
+            self.t_power.set_state(bool(cur) and cur != "balanced", PROFILE_NAMES.get(cur, cur or "Unavailable"))
+
+        def refresh_power(self) -> None:
+            seq = self.power_seq
+
+            def query() -> None:
+                def done(proxy, res):
+                    try:
+                        props = proxy.call_finish(res).unpack()[0]
+                    except GLib.Error:
+                        if seq == self.power_seq:
+                            self.apply_power_ui("", [])
+                        return
+                    if seq != self.power_seq:
+                        return
+                    cur = props.get("ActiveProfile", "")
+                    profs = [p["Profile"] for p in props.get("Profiles", []) if "Profile" in p]
+                    self.apply_power_ui(cur, profs)
+                self.ppd_proxy.call(
+                    "GetAll", GLib.Variant("(s)", (PPD_BUS,)),
+                    Gio.DBusCallFlags.NONE, 3000, None, done)
+
+            if self.ppd_proxy is not None:
+                query()
+                return
+            if self.ppd_loading:
+                return
+            self.ppd_loading = True
+
+            def ready(_obj, res):
+                self.ppd_loading = False
+                try:
+                    self.ppd_proxy = Gio.DBusProxy.new_for_bus_finish(res)
+                except GLib.Error:
+                    if seq == self.power_seq:
+                        self.apply_power_ui("", [])
+                    return
+                self.refresh_power()
+            Gio.DBusProxy.new_for_bus(
+                Gio.BusType.SYSTEM, Gio.DBusProxyFlags.NONE, None,
+                PPD_BUS, PPD_PATH, DBUS_PROPS, None, ready)
+
         def cycle_power(self) -> None:
             order = [p for p in ("power-saver", "balanced", "performance") if p in self.state.get("profiles", [])]
-            if not order:
+            if not order or self.ppd_proxy is None:
                 return
             cur = self.state.get("profile")
             nxt = order[(order.index(cur) + 1) % len(order)] if cur in order else "balanced"
-            self.sh(["powerprofilesctl", "set", nxt], lambda *_: self.refresh())
+            self.power_seq += 1
+            seq = self.power_seq
+            self.apply_power_ui(nxt)
+
+            def done(proxy, res):
+                try:
+                    proxy.call_finish(res)
+                except GLib.Error as e:
+                    print(f"quicksettings: failed to set power profile {nxt!r}: {e}", file=sys.stderr)
+                if seq == self.power_seq:
+                    self.refresh_power()
+            self.ppd_proxy.call(
+                "Set", GLib.Variant("(ssv)", (PPD_BUS, "ActiveProfile", GLib.Variant("s", nxt))),
+                Gio.DBusCallFlags.ALLOW_INTERACTIVE_AUTHORIZATION, 3000, None, done)
 
         def toggle_dark(self) -> None:
             self.t_dark.sub.set_text("Switching…")

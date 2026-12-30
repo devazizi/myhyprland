@@ -1,5 +1,5 @@
-/* swayosd: Everforest pill popup for volume / brightness.
-   colors.css is a symlink to colors-light.css or colors-dark.css (theme.py). */
+/* swayosd: Gruvbox pill popup for volume / brightness.
+   colors.css is a symlink to themes/gruvbox-light.css or themes/gruvbox-dark.css (theme.py). */
 @import url("colors.css");
 
 window#osd {

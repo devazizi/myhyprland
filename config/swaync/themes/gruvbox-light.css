@@ -2,12 +2,12 @@
 :root {
   --cc-bg: rgba(251, 241, 199, 0.90);
   --noti-border-color: rgba(181, 118, 20, 0.28);
-  --noti-bg: 242, 229, 188;
+  --noti-bg: 235, 219, 178;
   --noti-bg-alpha: 0.92;
-  --noti-bg-darker: rgb(235, 219, 178);
-  --noti-bg-hover: rgb(235, 219, 178);
-  --noti-bg-focus: rgba(213, 196, 161, 0.8);
-  --noti-close-bg: rgb(213, 196, 161);
+  --noti-bg-darker: rgb(213, 196, 161);
+  --noti-bg-hover: rgb(213, 196, 161);
+  --noti-bg-focus: rgba(189, 174, 147, 0.8);
+  --noti-close-bg: rgb(189, 174, 147);
   --noti-close-bg-hover: rgb(146, 131, 116);
   --text-color: rgb(60, 56, 54);
   --text-color-disabled: rgb(146, 131, 116);

@@ -1,6 +1,6 @@
-/* Rofi: Everforest Light or Dark, matches waybar.
+/* Rofi: Gruvbox Light or Dark, matches waybar.
    Colours come from colors.rasi, a symlink that theme.py points at
-   colors-light.rasi or colors-dark.rasi. */
+   themes/gruvbox-light.rasi or themes/gruvbox-dark.rasi. */
 configuration {
   modi: "drun,run,window";
   show-icons: true;

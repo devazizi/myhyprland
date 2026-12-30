@@ -1,6 +1,6 @@
 # alihypr
 
-An Everforest Light/Dark Hyprland desktop for Manjaro/Arch (switch with `Super+T`), built around a layered forest wallpaper: floating pill waybar, frosted-glass
+A Gruvbox Light/Dark Hyprland desktop for Manjaro/Arch (switch with `Super+T`), built around a layered forest wallpaper: floating pill waybar, frosted-glass
 rofi/swaync/OSD, KDE-style keybindings, EN/FA keyboard layouts with Persian fonts, a
 scheduled night light, and animated wallpaper transitions.
 
@@ -20,16 +20,16 @@ alihypr/
 ├── config/                 # mirrors ~/.config
 │   ├── hypr/
 │   │   ├── hyprland.lua    # main compositor config
-│   │   ├── hyprlock.conf   # lock screen (colours: hyprlock-colors-{light,dark}.conf)
+│   │   ├── hyprlock.conf   # lock screen (colours: themes/gruvbox-{light,dark}-hyprlock.conf)
 │   │   ├── theme.py        # light/dark switcher (see "Theme")
 │   │   ├── hyprsunset.conf # night light schedule
 │   │   ├── *.sh            # helper scripts (see "Scripts")
 │   │   └── machine/        # per-machine files, seeded once, owned by nwg-displays
-│   ├── waybar/             # bar config, style + colors-{light,dark}.css, Mocha alt style, power menu
-│   ├── rofi/               # launcher theme + colors-{light,dark}.rasi
-│   ├── swaync/             # notification center colours (colors-{light,dark}.css)
-│   ├── swayosd/            # volume/brightness popup style + colors-{light,dark}.css
-│   ├── wlogout/            # logout grid (layout, style, theme-{light,dark}.css, recoloured icons)
+│   ├── waybar/             # bar config, style + themes/gruvbox-{light,dark}.css, power menu
+│   ├── rofi/               # launcher theme + themes/gruvbox-{light,dark}.rasi
+│   ├── swaync/             # notification center colours (themes/gruvbox-{light,dark}.css)
+│   ├── swayosd/            # volume/brightness popup style + themes/gruvbox-{light,dark}.css
+│   ├── wlogout/            # logout grid (layout, style, themes/gruvbox-{light,dark}.css, recoloured icons)
 │   ├── kitty/              # terminal + light/dark auto themes
 │   ├── tmux/               # tmux.conf + status/popup scripts (see "tmux")
 │   ├── nvim/               # init.vim: Neovim reuses ~/.vimrc (see "Vim")
@@ -39,7 +39,7 @@ alihypr/
 │   └── fontconfig/         # Noto + Vazirmatn fallback for Persian
 ├── home/                   # mirrors ~ (dotfiles outside ~/.config)
 │   ├── .vimrc              # Vim + Neovim config (see "Vim")
-│   ├── .vim/colors/        # kitty-gruvbox (active) + fallback colorschemes
+│   ├── .vim/colors/        # kitty-gruvbox (active)
 │   └── .local/share/applications/  # "Light theme" / "Dark theme" / "Theme switcher" launcher entries
 └── wallpapers/
     ├── forest-light.png              # light theme: layered misty pine forest (day)
@@ -206,8 +206,10 @@ cp -a ~/.local/state/alihypr/backup-<timestamp>/. ~/
 | `SHIFT + Print`, `SUPER + SHIFT + Print` | select region (Esc cancels) |
 | `CTRL + Print` | all monitors |
 
-Media keys: volume/mute/mic-mute and brightness go through swayosd (with `wpctl` /
-`brightnessctl` fallback) and work on the lock screen; play/pause/next/prev use `playerctl`.
+Media keys: volume/mute/mic-mute go through swayosd (with `wpctl` fallback); brightness keys
+go through `hypr/brightness.sh` (controls the focused monitor — laptop via swayosd/`brightnessctl`,
+external monitors via `ddcutil` DDC/CI; `SUPER + brightness` targets the external monitor). All
+work on the lock screen; play/pause/next/prev use `playerctl`.
 
 ## Scripts
 
@@ -222,6 +224,7 @@ All in `config/hypr/` unless noted, all `set -euo pipefail` bash.
 | `nightlight.sh` | `toggle\|status` | Toggles 4800 K via `hyprctl hyprsunset`; `status` prints JSON for waybar and refreshes it with `SIGRTMIN+9`. |
 | `wifi-menu.sh` | no args | rofi + nmcli network picker. Never handles passwords; nm-applet's secret agent asks for them. |
 | `lock-status.sh` | no args | Battery text for the hyprlock corner; sums all `BAT*`, prints nothing without a battery. |
+| `brightness.sh` | `[--target focused\|internal\|external] up\|down\|set\|get\|bus` | Laptop backlight (`swayosd`/`brightnessctl`) and external monitor DDC/CI (`ddcutil`). |
 | `waybar/power-menu.sh` | no args | rofi power menu used by the bar button and `SUPER + ESC`. |
 
 ## Jalali calendar
@@ -244,7 +247,7 @@ for the popup).
   (`امروز`, `فردا`, `۳ روز دیگر`) and the holiday name. Navigate with the arrow buttons,
   mouse wheel, `Left`/`Right` or `PageUp`/`PageDown`; `Home` or `امروز` jumps back to
   today. Same look as Quick Settings (gradient accent, shadow, pop-in), placed under
-  the cursor; colours come from `waybar/colors-<theme>.css`, so it follows the
+  the cursor; colours come from `waybar/themes/gruvbox-*.css`, so it follows the
   light/dark switch.
 - **Conversion:** the jalaali-js algorithm. `calendar.py test` checks known dates and a
   day-by-day round trip for 1300-1500; it was also compared with ICU's Persian calendar
@@ -266,6 +269,7 @@ colours as the calendar).
 - **Panel**, under the cursor on the focused monitor:
   - top row: battery, screenshot (area), Settings (KDE System Settings), lock, power menu
   - sliders: output volume (icon = mute, arrow = choose output device), screen brightness
+    (plus an external monitor slider when `ddcutil` detects a DDC/CI display)
   - tiles: Wi-Fi and Bluetooth (arrow opens the network / device list), Power Mode
     (cycles power-saver / balanced / performance), Night Light, Dark Style (`theme.py`),
     Do Not Disturb (swaync), Microphone mute, Airplane Mode (`rfkill block all`)
@@ -285,7 +289,7 @@ colours as the calendar).
 `config/tmux/tmux.conf` is the only tmux config (tmux reads `~/.config/tmux/tmux.conf`;
 do not keep a `~/.tmux.conf`). Needs tmux 3.6+ (tested on 3.8) and a Nerd Font.
 
-- **Theme:** Everforest Light (default) or Everforest Dark, toggled with
+- **Theme:** Gruvbox Light (default) or Gruvbox Dark, toggled with
   `prefix + T`. Colors live in `@c_*` options; the scripts read them via `scripts/_palette.sh`
   so status pills and fzf popups follow the theme.
 - **Status bar:** bottom, transparent, pill style. Session badge changes color by mode
@@ -346,8 +350,7 @@ vim -Nu ~/.vimrc -es -c 'redir! > /dev/stdout | echo g:colors_name | redir END' 
 
 ## Theme
 
-[Everforest](https://github.com/sainnhe/everforest) Light or Dark (medium) everywhere,
-chosen to match the forest wallpaper (day or night).
+Gruvbox Light or Dark everywhere.
 
 ### Switching light/dark
 
@@ -362,7 +365,7 @@ The choice is saved in `~/.local/state/alihypr/theme` and survives logout. `them
 
 | Part | How it switches |
 |---|---|
-| waybar, rofi, swaync, swayosd, wlogout, hyprlock | relative symlink next to the config (`waybar/colors.css` -> `colors-dark.css`, `rofi/colors.rasi`, `swaync/colors.css`, `swayosd/colors.css`, `wlogout/theme.css`, `hypr/hyprlock-colors.conf`) that the main style imports; the links live only in `~/.config`, not in the repo |
+| waybar, rofi, swaync, swayosd, wlogout, hyprlock, kitty, tmux, gtk-3.0, gtk-4.0 | relative symlink next to the config (`waybar/colors.css` -> `themes/gruvbox-dark.css`, `rofi/colors.rasi`, `swaync/colors.css`, `swayosd/colors.css`, `wlogout/theme.css`, `hypr/hyprlock-colors.conf`, `hypr/hyprland-colors.lua`, `kitty/current-theme.conf`, `tmux/colors.conf`, `gtk-3.0/colors.css`, `gtk-4.0/colors.css`) that the main style imports; the links live only in `~/.config`, not in the repo |
 | Hyprland borders and shadows | `hyprland.lua` reads the state file on load; `theme.py` runs `hyprctl reload` |
 | GTK apps | `gsettings` `gtk-theme` (`adw-gtk3` / `adw-gtk3-dark`) and `color-scheme` |
 | kitty, Vim | follow the freedesktop colour scheme on their own (auto themes, `FocusGained`) |
@@ -378,27 +381,26 @@ saved theme; `install.py --apply` runs it too. To add a third theme, add
 
 | Role | Colour | Used for |
 |---|---|---|
-| bg0 / bg1 / bg2 | `#fdf6e3` / `#f4f0d9` / `#efebd4` | surfaces, bar pills, cards |
-| text | `#5c6a72` (`#4f5b62` for large text) | labels, clock |
-| accent | aqua `#35a77c` | focused border, selections, bar border, lock avatar |
-| accent 2 | green `#8da101` | border gradient end |
-| warning / error | orange `#f57d26` / red `#f85552` | Caps Lock, low battery / failures |
-| info | blue `#3a94c5`, yellow `#dfa000`, purple `#df69ba` | workspace pill, brightness, clock |
+| bg0 / bg1 / bg2 / bg3 | `#fbf1c7` / `#ebdbb2` / `#d5c4a1` / `#bdae93` | surfaces, bar pills, cards |
+| text | `#3c3836` (dimmed `#665c54`) | labels, clock |
+| accent | yellow `#b57614` | focused border, selections, bar border, lock avatar |
+| accent 2 | orange `#af3a03` | border gradient end |
+| warning / error | orange `#af3a03` / red `#9d0006` | Caps Lock, low battery / failures |
+| info | blue `#076678`, green `#79740e`, purple `#8f3f71` | workspace pill, brightness, clock |
 
 ### Dark palette
 
 | Role | Colour | Used for |
 |---|---|---|
-| bg0 / bg1 / bg2 / bg3 | `#2d353b` / `#343f44` / `#3d484d` / `#475258` | surfaces, bar pills, cards |
-| text | `#d3c6aa` (dimmed `#9da9a0`) | labels, clock |
-| accent | aqua `#83c092` | focused border, selections, bar border, lock avatar |
-| accent 2 | green `#a7c080` | border gradient end |
-| warning / error | orange `#e69875` / red `#e67e80` | Caps Lock, low battery / failures |
-| info | blue `#7fbbb3`, yellow `#dbbc7f`, purple `#d699b6` | workspace pill, brightness, clock |
+| bg0 / bg1 / bg2 / bg3 | `#282828` / `#3c3836` / `#504945` / `#665c54` | surfaces, bar pills, cards |
+| text | `#ebdbb2` (dimmed `#bdae93`) | labels, clock |
+| accent | yellow `#fabd2f` | focused border, selections, bar border, lock avatar |
+| accent 2 | orange `#fe8019` | border gradient end |
+| warning / error | orange `#fe8019` / red `#fb4934` | Caps Lock, low battery / failures |
+| info | blue `#83a598`, green `#b8bb26`, purple `#d3869b` | workspace pill, brightness, clock |
 
 tmux can still be toggled on its own with `prefix + T`. wlogout icons are recoloured per
-theme (`icons/*-dark.png` / `*-light.png` for light, `*-night-fg.png` / `*-night-bg.png`
-for dark).
+theme (`icons/*-gruvbox-light-{fg,bg}.png` and `icons/*-gruvbox-dark-{fg,bg}.png`).
 
 - Windows: 2 px gaps, 8 px rounding, aqua-to-green gradient border on focus, soft shadow.
 - Blur: on for waybar, rofi, swaync, swayosd and wlogout layers (`ignore_alpha = 0.2`).
@@ -407,8 +409,6 @@ for dark).
   Vazirmatn (GTK UI and Persian fallback), Noto for Latin.
 - Cursor: Bibata-Modern-Classic 24. GTK theme: adw-gtk3 / adw-gtk3-dark. Icons: Breeze.
 - Kitty uses `current-theme.conf` (symlinked to `themes/<id>.conf` by `theme.py` and reloaded via `SIGUSR1`).
-- `waybar/style-mocha-dark.css` is a ready Catppuccin Mocha alternative; point waybar at it
-  with `waybar -s ~/.config/waybar/style-mocha-dark.css`.
 - Lock screen: blurred wallpaper, date and large clock (Noto Sans), a frosted login card
   with an avatar circle, user name, password field (orange outline on Caps Lock, attempt
   counter on failure) and a clickable EN/FA layout switch; host in the bottom-left corner,

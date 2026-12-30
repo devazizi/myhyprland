@@ -245,16 +245,18 @@ def theme_colors() -> dict[str, str]:
     css = WAYBAR_DIR / "colors.css"
     if not css.exists():
         theme_file = STATE_DIR / "theme"
-        theme = theme_file.read_text().strip() if theme_file.exists() else "light"
-        css = WAYBAR_DIR / f"colors-{theme}.css"
+        theme = theme_file.read_text().strip() if theme_file.exists() else "gruvbox-light"
+        if theme in ("light", "dark"):
+            theme = f"gruvbox-{theme}"
+        css = WAYBAR_DIR / "themes" / f"{theme}.css"
     if not css.exists():
-        css = WAYBAR_DIR / "colors-light.css"
+        css = WAYBAR_DIR / "themes" / "gruvbox-light.css"
     return dict(re.findall(r"@define-color\s+(\w+)\s+(#[0-9a-fA-F]{6})", css.read_text()))
 
 
 def popup_css(c: dict[str, str]) -> str:
     """Same design language as quicksettings.py: gradient accent, soft shadow."""
-    accent, accent2 = c["mauve"], c["green"]
+    accent, accent2 = c["mauve"], c.get("popup_accent2", c["green"])
     return f"""
     window.cal {{ background: transparent; }}
     @keyframes cal-pop {{

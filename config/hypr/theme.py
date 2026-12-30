@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Switch the alihypr desktop between curated dark and light themes.
+"""Switch the alihypr desktop between Gruvbox dark and light themes.
 
   theme.py menu          rofi picker (Super+T)
-  theme.py <theme-id>    switch to a specific theme (e.g. catppuccin-mocha)
-  theme.py light         switch to everforest-light (or paired light theme)
-  theme.py dark          switch to everforest-dark (or paired dark theme)
+  theme.py <theme-id>    switch to a specific theme (e.g. gruvbox-dark)
+  theme.py light         switch to gruvbox-light
+  theme.py dark          switch to gruvbox-dark
   theme.py toggle        switch between the current theme and its light/dark pair
   theme.py list          list available theme IDs and names
   theme.py ensure        make the per-app colour links match the saved theme,
@@ -41,8 +41,8 @@ MODE_STATE = STATE_DIR / "theme-mode"
 KDE_LIGHT_STATE = STATE_DIR / "kde-light-scheme"
 
 ALIASES = {
-    "light": "everforest-light",
-    "dark": "everforest-dark",
+    "light": "gruvbox-light",
+    "dark": "gruvbox-dark",
 }
 
 # (config dir, link name, target pattern): link -> pattern.format(id=theme.id)
@@ -64,6 +64,10 @@ GTK_THEME = {"light": "adw-gtk3", "dark": "adw-gtk3-dark"}
 COLOR_SCHEME = {"light": "prefer-light", "dark": "prefer-dark"}
 KDE_DARK_SCHEME = "BreezeDark"
 KDE_LIGHT_DEFAULT = "BreezeLight"
+KDE_THEME_SCHEMES = {
+    "gruvbox-dark": "GruvboxDark",
+    "gruvbox-light": "GruvboxLight",
+}
 
 
 def log(msg: str) -> None:
@@ -94,8 +98,8 @@ def saved_theme() -> Theme:
     try:
         raw = STATE.read_text().strip()
     except FileNotFoundError:
-        return THEME_BY_ID["everforest-light"]
-    return resolve_theme(raw) or THEME_BY_ID["everforest-light"]
+        return THEME_BY_ID["gruvbox-light"]
+    return resolve_theme(raw) or THEME_BY_ID["gruvbox-light"]
 
 
 def link_colors(theme: Theme) -> None:
@@ -118,7 +122,15 @@ def link_colors(theme: Theme) -> None:
             raise
 
 
-def set_desktop_scheme(mode: str) -> None:
+def _kde_scheme_installed(name: str) -> bool:
+    for root in (HOME / ".local" / "share" / "color-schemes", Path("/usr/share/color-schemes")):
+        if (root / f"{name}.colors").exists():
+            return True
+    return False
+
+
+def set_desktop_scheme(theme: Theme) -> None:
+    mode = theme.mode
     run("gsettings", "set", "org.gnome.desktop.interface", "gtk-theme", GTK_THEME[mode], check=True)
     run("gsettings", "set", "org.gnome.desktop.interface", "color-scheme", COLOR_SCHEME[mode], check=True)
 
@@ -133,8 +145,13 @@ def set_desktop_scheme(mode: str) -> None:
             if line.startswith("ColorScheme="):
                 current = line.split("=", 1)[1].strip()
                 break
-    if mode == "dark":
-        if current and current != KDE_DARK_SCHEME:
+    per_theme = KDE_THEME_SCHEMES.get(theme.id)
+    if per_theme and _kde_scheme_installed(per_theme):
+        if mode == "dark" and current and current != KDE_DARK_SCHEME and current not in KDE_THEME_SCHEMES.values():
+            KDE_LIGHT_STATE.write_text(current + "\n")
+        scheme = per_theme
+    elif mode == "dark":
+        if current and current != KDE_DARK_SCHEME and current not in KDE_THEME_SCHEMES.values():
             KDE_LIGHT_STATE.write_text(current + "\n")
         scheme = KDE_DARK_SCHEME
     else:
@@ -171,7 +188,7 @@ def apply(theme: Theme) -> None:
     STATE.write_text(theme.id + "\n")
     MODE_STATE.write_text(theme.mode + "\n")
     link_colors(theme)
-    set_desktop_scheme(theme.mode)
+    set_desktop_scheme(theme)
     reload_apps(theme)
     run("notify-send", "-a", "Theme", "-i",
         "weather-clear-night" if theme.mode == "dark" else "weather-clear",

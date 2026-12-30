@@ -2,14 +2,14 @@
 * {
   base:        #fbf1c7;
   glass:       #fbf1c7d9;
-  mantle:      #f2e5bc;
-  surface0:    #ebdbb2;
-  surface1:    #d5c4a1;
+  mantle:      #ebdbb2;
+  surface0:    #d5c4a1;
+  surface1:    #bdae93;
   text:        #3c3836;
   subtext:     #928374;
   mauve:       #b57614;
   blue:        #076678;
   red:         #9d0006;
   border-soft: #b5761455;
-  input-bg:    #ebdbb2cc;
+  input-bg:    #d5c4a1cc;
 }

@@ -1,6 +1,6 @@
-/* Floating pill-style waybar, Everforest Light or Dark.
+/* Floating pill-style waybar, Gruvbox Light or Dark.
    Colours come from colors.css, a symlink that theme.py points at
-   colors-light.css or colors-dark.css (switch with Super+T). */
+   themes/gruvbox-light.css or themes/gruvbox-dark.css (switch with Super+T). */
 @import url("colors.css");
 
 * {
@@ -59,7 +59,7 @@ tooltip label { color: @text; padding: 2px 4px; }
 }
 #workspaces button.active {
   color: @base;
-  background: linear-gradient(135deg, @mauve, @blue);
+  background: linear-gradient(135deg, @mauve, @accent_end);
   padding: 0 16px;
 }
 #workspaces button:hover { color: @text; background: alpha(@surface1, 0.85); }

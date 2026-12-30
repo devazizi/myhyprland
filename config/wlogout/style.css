@@ -1,5 +1,5 @@
-/* wlogout: Everforest glass grid. Esc closes; l/e/u/r/s are shortcuts.
-   theme.css (symlink to theme-light.css / theme-dark.css, set by theme.py)
+/* wlogout: Gruvbox glass grid. Esc closes; l/e/u/r/s are shortcuts.
+   theme.css (symlink to themes/gruvbox-light.css / themes/gruvbox-dark.css, set by theme.py)
    holds the colours and which recoloured icon set to use. */
 @import url("theme.css");
 

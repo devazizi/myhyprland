@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Light theme
-Comment=Switch the desktop to Everforest Light
+Comment=Switch the desktop to Gruvbox Light
 Keywords=theme;dark;light;appearance;night;
 Icon=weather-clear
 Exec=sh -c "exec ~/.config/hypr/theme.py light"

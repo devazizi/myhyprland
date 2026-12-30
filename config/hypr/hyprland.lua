@@ -130,11 +130,11 @@ local themeColorsFile = os.getenv("HOME") .. "/.config/hypr/hyprland-colors.lua"
 
 local ok, loadedTheme = pcall(dofile, themeColorsFile)
 local theme = (ok and type(loadedTheme) == "table") and loadedTheme or {
-    -- Fallback Everforest Light palette if hyprland-colors.lua is not yet linked
-    border_active   = { "rgba(35a77cee)", "rgba(8da101ee)" },
-    border_inactive = "rgba(bdc3af66)",
-    shadow          = 0x2a4f5b62,
-    shadow_inactive = 0x124f5b62,
+    -- Fallback Gruvbox Light palette if hyprland-colors.lua is not yet linked
+    border_active   = { "rgba(b57614ee)", "rgba(af3a03ee)" },
+    border_inactive = "rgba(bdae9399)",
+    shadow          = 0x2a3c3836,
+    shadow_inactive = 0x123c3836,
 }
 
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
@@ -442,8 +442,10 @@ hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("swayosd-client --output-volume 
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("swayosd-client --output-volume lower || wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true })
 hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("swayosd-client --output-volume mute-toggle || wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true, repeating = true })
 hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("swayosd-client --input-volume mute-toggle || wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd("swayosd-client --brightness raise || brightnessctl -e4 -n2 set 5%+"),                  { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("swayosd-client --brightness lower || brightnessctl -e4 -n2 set 5%-"),                  { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessUp",          hl.dsp.exec_cmd(hyprDir .. "brightness.sh up"),                    { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown",        hl.dsp.exec_cmd(hyprDir .. "brightness.sh down"),                  { locked = true, repeating = true })
+hl.bind(mainMod .. " + XF86MonBrightnessUp",   hl.dsp.exec_cmd(hyprDir .. "brightness.sh --target external up"),   { locked = true, repeating = true })
+hl.bind(mainMod .. " + XF86MonBrightnessDown", hl.dsp.exec_cmd(hyprDir .. "brightness.sh --target external down"), { locked = true, repeating = true })
 
 -- Requires playerctl
 hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true })

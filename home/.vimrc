@@ -26,19 +26,6 @@ endif
 " --- 2. Plugins --------------------------------------------------------------
 call plug#begin(has('nvim') ? stdpath('data') . '/plugged' : '~/.vim/plugged')
   Plug 'morhetz/gruvbox'
-  Plug 'altercation/vim-colors-solarized'
-  Plug 'lifepillar/vim-solarized8'
-  Plug 'rakr/vim-one'
-  Plug 'sainnhe/everforest'
-  Plug 'vinitkumar/oscura-vim'
-  Plug 'joshdick/onedark.vim'
-  Plug 'uloco/vim-bluloco-dark'
-  if has('nvim')
-    Plug 'rktjmp/lush.nvim'
-    Plug 'uloco/bluloco.nvim'
-    Plug 'ntk148v/lauds'
-    Plug 'nickkadutskyi/jb.nvim'
-  endif
   Plug 'tpope/vim-commentary'                   " Quick commenting with gcc / gc
   Plug 'tpope/vim-surround'                     " Surround text with quotes/brackets
   Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
@@ -50,8 +37,6 @@ call plug#begin(has('nvim') ? stdpath('data') . '/plugged' : '~/.vim/plugged')
 call plug#end()
 
 " --- 3. Color Theme & Display ------------------------------------------------
-let g:solarized_termcolors = 256
-
 function! s:SystemColorScheme() abort
   let l:state_file = expand('~/.local/state/alihypr/theme-mode')
   if filereadable(l:state_file)
@@ -85,31 +70,8 @@ silent! colorscheme kitty-gruvbox
 if !exists('g:colors_name')
   silent! colorscheme gruvbox
 endif
-if !exists('g:colors_name')
-  silent! colorscheme desert
-endif
-if !exists('g:colors_name')
-  silent! colorscheme solarized8
-endif
-if !exists('g:colors_name')
-  silent! colorscheme shine
-endif
-if !exists('g:colors_name')
-  silent! colorscheme bluloco
-endif
-if !exists('g:colors_name')
-  silent! colorscheme bluloco-dark
-endif
-if !exists('g:colors_name')
-  silent! colorscheme one
-endif
 
-" altercation/vim-colors-solarized targets cterm (16/256) colors in terminal mode.
-" When termguicolors is enabled in terminal mode, Vim ignores cterm highlights.
-" Keep termguicolors for GUI or themes with 24-bit TrueColor support.
-if !has('gui_running') && get(g:, 'colors_name', '') ==# 'solarized'
-  set notermguicolors
-elseif has('termguicolors')
+if has('termguicolors')
   set termguicolors
 endif
 
@@ -225,34 +187,13 @@ endfunction
 
 if get(g:, 'colors_name', '') ==# 'kitty-gruvbox'
   " Statusline groups are already defined inside colors/kitty-gruvbox.vim
-elseif get(g:, 'colors_name', '') =~# 'solarized'
-  highlight StatusNormal  cterm=bold ctermfg=230 ctermbg=33  gui=bold guifg=#fdf6e3 guibg=#268bd2
-  highlight StatusInsert  cterm=bold ctermfg=230 ctermbg=64  gui=bold guifg=#fdf6e3 guibg=#859900
-  highlight StatusVisual  cterm=bold ctermfg=230 ctermbg=166 gui=bold guifg=#fdf6e3 guibg=#cb4b16
-  highlight StatusReplace cterm=bold ctermfg=230 ctermbg=160 gui=bold guifg=#fdf6e3 guibg=#dc322f
-  highlight StatusText    cterm=NONE ctermfg=240 ctermbg=254 gui=NONE guifg=#586e75 guibg=#eee8d5
-  highlight StatusMeta    cterm=NONE ctermfg=33  ctermbg=254 gui=NONE guifg=#268bd2 guibg=#eee8d5
-elseif get(g:, 'colors_name', '') ==# 'gruvbox'
+else
   highlight StatusNormal  guifg=#282828 guibg=#fabd2f gui=bold
   highlight StatusInsert  guifg=#282828 guibg=#b8bb26 gui=bold
   highlight StatusVisual  guifg=#282828 guibg=#fe8019 gui=bold
   highlight StatusReplace guifg=#282828 guibg=#fb4934 gui=bold
   highlight StatusText    guifg=#ebdbb2 guibg=#3c3836
   highlight StatusMeta    guifg=#fabd2f guibg=#504945
-elseif get(g:, 'colors_name', '') ==# 'lauds'
-  highlight StatusNormal  guifg=#FFFCF0 guibg=#B45A20 gui=bold
-  highlight StatusInsert  guifg=#FFFCF0 guibg=#147A65 gui=bold
-  highlight StatusVisual  guifg=#FFFCF0 guibg=#5F6166 gui=bold
-  highlight StatusReplace guifg=#FFFCF0 guibg=#C1503F gui=bold
-  highlight StatusText    guifg=#5F6166 guibg=#EDE8DC
-  highlight StatusMeta    guifg=#B45A20 guibg=#F7F3E8
-else
-  highlight StatusNormal  guifg=#15161e guibg=#7aa2f7 gui=bold
-  highlight StatusInsert  guifg=#15161e guibg=#9ece6a gui=bold
-  highlight StatusVisual  guifg=#15161e guibg=#bb9af7 gui=bold
-  highlight StatusReplace guifg=#15161e guibg=#f7768e gui=bold
-  highlight StatusText    guifg=#c0caf5 guibg=#24283b
-  highlight StatusMeta    guifg=#7dcfff guibg=#16161e
 endif
 
 set statusline=

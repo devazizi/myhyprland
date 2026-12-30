@@ -1,8 +1,8 @@
 /* waybar palette: Gruvbox Light */
 @define-color base     #fbf1c7;
-@define-color mantle   #f2e5bc;
-@define-color surface0 #ebdbb2;
-@define-color surface1 #d5c4a1;
+@define-color mantle   #ebdbb2;
+@define-color surface0 #d5c4a1;
+@define-color surface1 #bdae93;
 @define-color overlay0 #928374;
 @define-color text     #3c3836;
 @define-color subtext  #665c54;
@@ -15,3 +15,5 @@
 @define-color peach    #af3a03;
 @define-color red      #9d0006;
 @define-color pink     #8f3f71;
+@define-color accent_end    #af3a03;
+@define-color popup_accent2 #af3a03;
